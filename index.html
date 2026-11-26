@@ -3,284 +3,1042 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LAMP Tech Podcast & Audiobook Study Player (Modules 1–4)</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-          },
-        },
-      },
-    };
-  </script>
+  <title>LAMP Tech Manglish Podcast & Audiobook Study Player (Modules 1–4)</title>
   <style>
-    /* Custom scrollbar and subtle waveform animations */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: rgba(148, 163, 184, 0.4);
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: rgba(148, 163, 184, 0.7);
+    /* =========================================================================
+       SELF-CONTAINED MODERN DESIGN SYSTEM (ZERO EXTERNAL CDN DEPENDENCIES)
+       ========================================================================= */
+    :root {
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --bg-header: rgba(255, 255, 255, 0.94);
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-faint: #64748b;
+      --border-color: #e2e8f0;
+      --accent: #f59e0b;
+      --accent-dark: #d97706;
+      --accent-soft: rgba(245, 158, 11, 0.14);
+      --indigo-soft: rgba(79, 70, 229, 0.08);
+      --indigo-text: #4338ca;
+      --emerald-soft: rgba(16, 185, 129, 0.10);
+      --emerald-text: #047857;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-lg: 0 10px 25px -5px rgba(15, 23, 42, 0.12);
     }
 
-    @keyframes wave {
-      0%, 100% { transform: scaleY(0.35); }
+    html.dark {
+      --bg-page: #020617;
+      --bg-card: #0f172a;
+      --bg-subtle: #1e293b;
+      --bg-header: rgba(15, 23, 42, 0.94);
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --text-faint: #94a3b8;
+      --border-color: #1e293b;
+      --accent: #f59e0b;
+      --accent-dark: #fbbf24;
+      --accent-soft: rgba(245, 158, 11, 0.18);
+      --indigo-soft: rgba(99, 102, 241, 0.16);
+      --indigo-text: #a5b4fc;
+      --emerald-soft: rgba(16, 185, 129, 0.15);
+      --emerald-text: #6ee7b7;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 12px 30px -5px rgba(0, 0, 0, 0.55);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.5;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    button, select, input {
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    /* Sticky Top Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--bg-header);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #f59e0b, #ea580c, #e11d48);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 16px rgba(234, 88, 12, 0.28);
+      flex-shrink: 0;
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .badge-pill {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+    }
+
+    .brand-sub {
+      font-size: 0.75rem;
+      color: var(--text-faint);
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip-btn {
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .chip-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .chip-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-dark);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #94a3b8;
+    }
+
+    .dot.green {
+      background: #10b981;
+    }
+
+    .dot.amber {
+      background: #f59e0b;
+    }
+
+    /* Module Tabs */
+    .module-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      padding-bottom: 12px;
+    }
+
+    @media (max-width: 720px) {
+      .module-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .module-tab {
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      transition: all 0.15s ease;
+    }
+
+    .module-tab:hover {
+      border-color: var(--accent);
+    }
+
+    .module-tab.active {
+      background: #f59e0b;
+      color: #0f172a;
+      border-color: #f59e0b;
+      box-shadow: 0 6px 16px rgba(245, 158, 11, 0.25);
+    }
+
+    .module-tab-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .module-count {
+      font-size: 0.65rem;
+      padding: 1px 6px;
+      border-radius: 6px;
+      background: rgba(15, 23, 42, 0.12);
+    }
+
+    .module-tab-name {
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-top: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Main Content Layout */
+    .main-area {
+      flex: 1;
+      padding-top: 16px;
+      padding-bottom: 220px;
+    }
+
+    /* Filter & Search Bar */
+    .toolbar {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .filter-pill {
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      transition: all 0.15s ease;
+    }
+
+    .filter-pill.active {
+      background: #f59e0b;
+      color: #0f172a;
+    }
+
+    .search-box {
+      position: relative;
+      width: 260px;
+      max-width: 100%;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 7px 12px 7px 32px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-size: 0.78rem;
+      outline: none;
+    }
+
+    .search-box input:focus {
+      border-color: var(--accent);
+      background: var(--bg-card);
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 10px;
+      top: 8px;
+      width: 15px;
+      height: 15px;
+      color: var(--text-faint);
+    }
+
+    /* Episode Banner */
+    .episode-banner {
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: #f8fafc;
+      border-radius: 18px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+      border: 1px solid #334155;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .episode-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #fbbf24;
+      margin-bottom: 4px;
+    }
+
+    .episode-badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.22);
+      color: #fde68a;
+    }
+
+    .episode-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+    }
+
+    .episode-desc {
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      margin-top: 4px;
+      max-width: 680px;
+    }
+
+    .primary-cta {
+      padding: 11px 18px;
+      border-radius: 13px;
+      background: #f59e0b;
+      color: #0f172a;
+      font-weight: 800;
+      font-size: 0.82rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.35);
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .primary-cta:hover {
+      background: #fbbf24;
+    }
+
+    .primary-cta:active {
+      transform: scale(0.97);
+    }
+
+    /* Quick Jump Question Pills */
+    .quick-jump-bar {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+    }
+
+    .quick-jump-label {
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--text-faint);
+      white-space: nowrap;
+    }
+
+    .jump-num {
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .jump-num.active {
+      background: #f59e0b;
+      color: #0f172a;
+    }
+
+    /* Question Cards */
+    .cards-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .q-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-color);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.2s ease;
+    }
+
+    .q-card.active-card {
+      border-color: #f59e0b;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.22), var(--shadow-lg);
+    }
+
+    .q-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .q-badges {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .q-num-badge {
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      background: #0f172a;
+      color: #fbbf24;
+    }
+
+    .q-marks-badge {
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .marks-1 { background: rgba(16, 185, 129, 0.14); color: #059669; }
+    .marks-3 { background: rgba(14, 165, 233, 0.14); color: #0284c7; }
+    .marks-5 { background: rgba(168, 85, 247, 0.14); color: #7e22ce; }
+    html.dark .marks-1 { color: #6ee7b7; }
+    html.dark .marks-3 { color: #7dd3fc; }
+    html.dark .marks-5 { color: #d8b4fe; }
+
+    .listen-btn {
+      padding: 7px 13px;
+      border-radius: 11px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--border-color);
+      transition: all 0.15s ease;
+    }
+
+    .listen-btn:hover, .listen-btn.speaking {
+      background: #f59e0b;
+      color: #0f172a;
+      border-color: #f59e0b;
+    }
+
+    /* Step Blocks inside Card */
+    .step-box {
+      border-radius: 13px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      border-left: 4px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .step-box:last-child {
+      margin-bottom: 0;
+    }
+
+    .step-q {
+      background: var(--bg-subtle);
+    }
+
+    .step-q.speaking-step {
+      background: var(--accent-soft);
+      border-left-color: #f59e0b;
+    }
+
+    .step-analogy {
+      background: var(--indigo-soft);
+    }
+
+    .step-analogy.speaking-step {
+      border-left-color: #6366f1;
+      box-shadow: inset 0 0 0 1px rgba(99, 102, 241, 0.35);
+    }
+
+    .step-exam {
+      background: var(--emerald-soft);
+    }
+
+    .step-exam.speaking-step {
+      border-left-color: #10b981;
+      box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.35);
+    }
+
+    .step-label {
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 4px;
+    }
+
+    .label-amber { color: var(--accent-dark); }
+    .label-indigo { color: var(--indigo-text); }
+    .label-emerald { color: var(--emerald-text); }
+
+    .step-q-text {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .step-body-text {
+      font-size: 0.86rem;
+      color: var(--text-main);
+      white-space: pre-line;
+    }
+
+    .code-block {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 11px;
+      background: #0f172a;
+      color: #fde68a;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem;
+      overflow-x: auto;
+      border: 1px solid #334155;
+      white-space: pre;
+    }
+
+    .blurred-answer {
+      filter: blur(6px);
+      user-select: none;
+      cursor: pointer;
+    }
+
+    /* Fixed Bottom Podcast Player Console */
+    .player-footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: var(--bg-header);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border-color);
+      box-shadow: 0 -8px 25px rgba(15, 23, 42, 0.12);
+      padding: 10px 0 14px;
+    }
+
+    .player-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .now-playing-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    /* Equalizer Bars */
+    .eq-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 16px;
+      width: 18px;
+      flex-shrink: 0;
+    }
+
+    .eq-bar {
+      width: 3px;
+      height: 100%;
+      background: #f59e0b;
+      border-radius: 99px;
+      transform-origin: bottom;
+      animation: eqPulse 0.8s ease-in-out infinite;
+    }
+
+    .eq-bar:nth-child(2) { animation-delay: 0.15s; background: #ea580c; }
+    .eq-bar:nth-child(3) { animation-delay: 0.3s; }
+    .eq-bar:nth-child(4) { animation-delay: 0.45s; background: #e11d48; }
+
+    .eq-bars.paused .eq-bar {
+      animation-play-state: paused;
+      transform: scaleY(0.28);
+    }
+
+    @keyframes eqPulse {
+      0%, 100% { transform: scaleY(0.3); }
       50% { transform: scaleY(1); }
     }
-    .wave-bar {
-      transform-origin: bottom;
-      animation: wave 0.9s ease-in-out infinite;
+
+    .np-text-wrap {
+      min-width: 0;
+      flex: 1;
     }
-    .wave-bar:nth-child(2) { animation-delay: 0.15s; }
-    .wave-bar:nth-child(3) { animation-delay: 0.3s; }
-    .wave-bar:nth-child(4) { animation-delay: 0.45s; }
-    .wave-bar:nth-child(5) { animation-delay: 0.2s; }
-    .paused-wave .wave-bar {
-      animation-play-state: paused;
-      transform: scaleY(0.3);
+
+    .np-header-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .np-tag {
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--accent-dark);
+      white-space: nowrap;
+    }
+
+    .np-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .np-subtitle {
+      font-size: 0.72rem;
+      color: var(--text-faint);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .player-settings {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .speed-btn, .voice-select {
+      padding: 6px 9px;
+      border-radius: 9px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+    }
+
+    .voice-select {
+      max-width: 145px;
+    }
+
+    /* Timeline Bar */
+    .timeline-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .time-label {
+      font-family: ui-monospace, monospace;
+      font-size: 0.68rem;
+      color: var(--text-faint);
+      width: 34px;
+    }
+
+    .time-label.right {
+      text-align: right;
+    }
+
+    .scrubber-track {
+      flex: 1;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      overflow: hidden;
+      cursor: pointer;
+      position: relative;
+      border: 1px solid var(--border-color);
+    }
+
+    .scrubber-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #f59e0b, #ea580c, #e11d48);
+      transition: width 0.15s linear;
+    }
+
+    /* Transport Buttons */
+    .transport-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .nav-q-btn {
+      padding: 7px 10px;
+      border-radius: 11px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .nav-q-btn:hover {
+      background: var(--bg-subtle);
+      color: var(--text-main);
+    }
+
+    .skip-btn {
+      padding: 9px 14px;
+      border-radius: 14px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      font-size: 0.8rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.12s ease;
+    }
+
+    .skip-btn:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .skip-btn:active {
+      transform: scale(0.95);
+    }
+
+    .play-main-btn {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px rgba(234, 88, 12, 0.38);
+      transition: transform 0.12s ease;
+    }
+
+    .play-main-btn:hover {
+      filter: brightness(1.06);
+    }
+
+    .play-main-btn:active {
+      transform: scale(0.94);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      top: 76px;
+      right: 16px;
+      z-index: 50;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      padding: 9px 14px;
+      border-radius: 12px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200 selection:bg-amber-500/30">
+<body>
 
-  <!-- Top Podcast Studio Header -->
-  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
-    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-500 via-orange-500 to-rose-600 flex items-center justify-center text-white shadow-lg shadow-orange-500/20 shrink-0">
-          <!-- Podcast Mic SVG -->
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
-            <path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8" />
-          </svg>
-        </div>
-        <div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <h1 class="text-base sm:text-lg font-extrabold tracking-tight">LAMP Tech Manglish Podcast</h1>
-            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">
-              Manglish 7th-Grade Easy + Exam Ready
-            </span>
+  <!-- TOP HEADER -->
+  <header class="app-header">
+    <div class="container">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8" />
+            </svg>
           </div>
-          <p class="text-xs text-slate-500 dark:text-slate-400">Srinivas University BCA • Modules 1 to 4 • Question → Manglish Story → Exam Answer</p>
+          <div>
+            <div class="brand-title-row">
+              <h1 class="brand-title">LAMP Tech Manglish Podcast</h1>
+              <span class="badge-pill">Modules 1–4 • 7th-Grade Easy + Exam Ready</span>
+            </div>
+            <p class="brand-sub">Srinivas University BCA • Question → Easy Manglish Story → Exact Exam Answer</p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button id="testSoundBtn" onclick="testAudioUnlock()" class="chip-btn active" title="Click to test speaker sound immediately">
+            <span class="dot green"></span>
+            <span>Test Audio</span>
+          </button>
+
+          <button id="autoNextBtn" onclick="toggleAutoNext()" class="chip-btn active" title="Automatically play next question">
+            <span id="autoNextDot" class="dot green"></span>
+            <span id="autoNextText">Auto-Next: ON</span>
+          </button>
+
+          <button id="examModeBtn" onclick="toggleExamMode()" class="chip-btn" title="Blur answers until spoken or tapped">
+            <span id="examModeDot" class="dot"></span>
+            <span>Self-Test</span>
+          </button>
+
+          <button onclick="toggleTheme()" class="chip-btn" aria-label="Toggle Light or Dark Theme" title="Switch Light/Dark Theme">
+            <span id="themeIcon">🌙 Dark</span>
+          </button>
         </div>
       </div>
 
-      <!-- Right Controls: Neural Voice Badge, Auto-Next, Exam Quiz Mode & Theme Toggle -->
-      <div class="flex items-center gap-2 flex-wrap">
-        <button id="neuralToggleBtn" onclick="toggleNeuralTTS()" class="px-3 py-2 rounded-xl text-xs font-semibold border border-emerald-300 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 transition flex items-center gap-1.5" title="Use warm human-like Gemini Neural TTS with automatic Indian/Malayalam browser fallback">
-          <span id="neuralDot" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-          <span id="neuralLabel">Human AI Voice: ON</span>
-        </button>
-
-        <button id="autoNextBtn" onclick="toggleAutoNext()" class="px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-amber-50 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 transition flex items-center gap-1.5" title="Automatically play next question in episode">
-          <span>Auto-Next: ON</span>
-        </button>
-
-        <button id="examModeBtn" onclick="toggleExamMode()" class="px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 hover:bg-amber-50 dark:hover:bg-slate-700 transition flex items-center gap-1.5" title="Hide answers until spoken or clicked so you can test yourself">
-          <span id="examModeDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
-          <span>Self-Test</span>
-        </button>
-
-        <button onclick="toggleTheme()" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition" aria-label="Toggle Theme" title="Toggle Light/Dark Theme">
-          <svg id="sunIcon" class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <circle cx="12" cy="12" r="5" />
-            <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
-          </svg>
-          <svg id="moonIcon" class="w-4 h-4 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-          </svg>
-        </button>
-      </div>
-    </div>
-
-    <!-- Module Episode Selector Bar -->
-    <div class="max-w-5xl mx-auto px-4 pb-3">
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="moduleTabs">
-        <!-- Populated by JS -->
-      </div>
+      <!-- 4 MODULE EPISODE TABS -->
+      <div class="module-grid" id="moduleTabs"></div>
     </div>
   </header>
 
-  <!-- Main Study Area -->
-  <main class="flex-1 max-w-5xl w-full mx-auto px-4 pt-4 pb-52">
+  <!-- MAIN STUDY FEED -->
+  <main class="container main-area">
     
-    <!-- Filter & Search Bar -->
-    <div class="bg-white dark:bg-slate-900 rounded-2xl p-3 sm:p-4 border border-slate-200 dark:border-slate-800 shadow-sm mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-      <div class="flex flex-wrap items-center gap-1.5" id="typeFilters">
-        <button data-type="all" onclick="setTypeFilter('all')" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-500 text-white shadow-sm">
-          All (40)
-        </button>
-        <button data-type="1mark" onclick="setTypeFilter('1mark')" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">
-          1-Mark Rapid Fire (20)
-        </button>
-        <button data-type="3mark" onclick="setTypeFilter('3mark')" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">
-          3-Mark Short (10)
-        </button>
-        <button data-type="5mark" onclick="setTypeFilter('5mark')" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">
-          5-Mark Long (10)
-        </button>
+    <!-- Filter & Search Controls -->
+    <div class="toolbar">
+      <div class="filter-group" id="typeFilters">
+        <button data-type="all" onclick="setTypeFilter('all')" class="filter-pill active">All (40)</button>
+        <button data-type="1mark" onclick="setTypeFilter('1mark')" class="filter-pill">1-Mark MCQ (20)</button>
+        <button data-type="3mark" onclick="setTypeFilter('3mark')" class="filter-pill">3-Mark Short (10)</button>
+        <button data-type="5mark" onclick="setTypeFilter('5mark')" class="filter-pill">5-Mark Long (10)</button>
       </div>
 
-      <div class="relative w-full sm:w-64">
-        <input id="searchInput" type="text" oninput="handleSearch()" placeholder="Search topic (e.g., kernel, chmod)..." class="w-full pl-9 pr-3 py-1.5 text-xs rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-amber-500 focus:bg-white dark:focus:bg-slate-900 outline-none transition" />
-        <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <div class="search-box">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <circle cx="11" cy="11" r="8" />
           <path d="M21 21l-4.35-4.35" />
         </svg>
+        <input id="searchInput" type="text" oninput="handleSearch()" placeholder="Search topic (e.g., kernel, chmod, php.ini)..." />
       </div>
     </div>
 
-    <!-- Episode Intro Banner -->
-    <div id="episodeBanner" class="rounded-2xl bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 dark:from-slate-900 dark:via-indigo-950/60 dark:to-slate-900 text-white p-4 sm:p-5 mb-5 border border-slate-800 shadow-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+    <!-- Episode Hero Banner -->
+    <section class="episode-banner">
       <div>
-        <div class="flex items-center gap-2 text-amber-400 text-xs font-bold uppercase tracking-wider mb-1">
+        <div class="episode-meta">
           <span>🎧 Now Studying Episode</span>
-          <span id="episodeProgressBadge" class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300">Q1 of 40</span>
+          <span id="episodeProgressBadge" class="episode-badge">Q1 of 40</span>
         </div>
-        <h2 id="episodeTitle" class="text-lg sm:text-xl font-bold">Module 1: Linux Operating System</h2>
-        <p id="episodeDesc" class="text-xs sm:text-sm text-slate-300 mt-1">
-          Learn how Linux works like a school principal (Kernel), silent night-guards (Daemons), and secret room locks (chmod permissions).
-        </p>
+        <h2 id="episodeTitle" class="episode-title">Module 1: Linux Operating System</h2>
+        <p id="episodeDesc" class="episode-desc"></p>
       </div>
-      <button onclick="playFromBeginning()" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm shadow-lg shadow-amber-500/25 transition shrink-0 flex items-center gap-2">
-        <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+      <button onclick="playFromBeginning()" class="primary-cta">
+        <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
         <span>Play Full Episode</span>
       </button>
-    </div>
+    </section>
 
-    <!-- Questions & Podcast Script Feed -->
-    <div id="cardsContainer" class="space-y-4">
-      <!-- Populated dynamically by JS -->
-    </div>
+    <!-- Quick Question Number Navigator -->
+    <div class="quick-jump-bar" id="quickJumpBar"></div>
+
+    <!-- Question & Answer Cards -->
+    <div class="cards-list" id="cardsContainer"></div>
   </main>
 
-  <!-- Fixed Bottom Audiobook / Podcast Console -->
-  <footer class="fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-lg border-t border-slate-200 dark:border-slate-800 shadow-2xl">
-    <div class="max-w-5xl mx-auto px-4 py-3">
+  <!-- FIXED BOTTOM AUDIOBOOK / PODCAST PLAYER CONSOLE -->
+  <footer class="player-footer">
+    <div class="container">
       
-      <!-- Top Row: Live Caption / Now Speaking Ticker & Progress -->
-      <div class="flex items-center justify-between gap-3 mb-2">
-        <div class="flex items-center gap-2.5 min-w-0 flex-1">
-          <!-- Animated Equalizer -->
-          <div id="waveform" class="paused-wave flex items-end gap-0.5 h-4 w-5 shrink-0">
-            <span class="wave-bar w-1 h-full bg-amber-500 rounded-full"></span>
-            <span class="wave-bar w-1 h-full bg-orange-500 rounded-full"></span>
-            <span class="wave-bar w-1 h-full bg-amber-500 rounded-full"></span>
-            <span class="wave-bar w-1 h-full bg-rose-500 rounded-full"></span>
+      <!-- Live Caption & Voice/Speed Row -->
+      <div class="player-top-row">
+        <div class="now-playing-info">
+          <div id="waveform" class="eq-bars paused">
+            <span class="eq-bar"></span>
+            <span class="eq-bar"></span>
+            <span class="eq-bar"></span>
+            <span class="eq-bar"></span>
           </div>
-          <div class="min-w-0 flex-1">
-            <div class="flex items-center gap-2">
-              <span id="nowPlayingTag" class="text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 shrink-0">Ready to Play</span>
-              <span id="nowPlayingQTitle" class="text-xs font-semibold truncate text-slate-800 dark:text-slate-200">Select Play or tap any question card</span>
+          <div class="np-text-wrap">
+            <div class="np-header-line">
+              <span id="nowPlayingTag" class="np-tag">Ready to Play</span>
+              <span id="nowPlayingQTitle" class="np-title">Tap Play below or click any question card</span>
             </div>
-            <p id="liveSubtitle" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-              Tip: Press Spacebar to Play/Pause, or use -5s / +5s to rewind and skip!
+            <p id="liveSubtitle" class="np-subtitle">
+              Shortcuts: Spacebar = Play/Pause • Left Arrow = -5s Rewind • Right Arrow = +5s Forward
             </p>
           </div>
         </div>
 
-        <!-- Speed & Voice Controls -->
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button id="speedBtn" onclick="cycleSpeed()" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition" title="Change Narrator Speed">
-            1.0x
-          </button>
-          <select id="voiceSelect" onchange="changeVoice()" class="max-w-[115px] sm:max-w-[165px] px-2 py-1.5 rounded-lg text-xs bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-transparent focus:border-amber-500 outline-none truncate" title="Choose Narrator Voice">
-            <option value="">Default Voice</option>
-      <!-- Progress Bar with Exact Time Readout -->
-      <div class="flex items-center gap-2.5 mb-2.5">
-        <span id="timeCurrent" class="text-[10px] font-mono text-slate-500 dark:text-slate-400 w-9 text-right shrink-0">0:00</span>
-        <div class="flex-1 bg-slate-200 dark:bg-slate-800 h-2 rounded-full overflow-hidden cursor-pointer relative" onclick="seekByBar(event)" title="Click anywhere on timeline to jump">
-          <div id="chunkProgressBar" class="bg-gradient-to-r from-amber-500 to-rose-500 h-full w-0 transition-all duration-150"></div>
+        <div class="player-settings">
+          <button id="speedBtn" onclick="cycleSpeed()" class="speed-btn" title="Playback Speed">1.0x</button>
+          <select id="voiceSelect" onchange="changeVoice()" class="voice-select" title="Select Narrator Voice">
+            <option value="">Auto Manglish Voice</option>
+          </select>
         </div>
-        <span id="timeTotal" class="text-[10px] font-mono text-slate-500 dark:text-slate-400 w-9 shrink-0">0:00</span>
       </div>
 
-      <!-- Main Transport Controls: Prev Q | -5s | PLAY/PAUSE | +5s | Next Q -->
-      <div class="flex items-center justify-center gap-2 sm:gap-5">
-        
-        <!-- Previous Question -->
-        <button onclick="prevQuestion()" class="p-2.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition flex flex-col items-center" title="Previous Question">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <!-- Progress Scrubber -->
+      <div class="timeline-row">
+        <span id="timeCurrent" class="time-label right">0:00</span>
+        <div class="scrubber-track" onclick="seekByBar(event)" title="Click anywhere on timeline to jump">
+          <div id="chunkProgressBar" class="scrubber-fill"></div>
+        </div>
+        <span id="timeTotal" class="time-label">0:00</span>
+      </div>
+
+      <!-- Transport Buttons: Prev Q | -5s | PLAY/PAUSE | +5s | Next Q -->
+      <div class="transport-row">
+        <button onclick="prevQuestion()" class="nav-q-btn" title="Previous Question">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M11 19l-7-7 7-7m8 14l-7-7 7-7" />
           </svg>
-          <span class="text-[10px] font-medium mt-0.5 hidden sm:block">Prev Q</span>
+          <span>Prev Q</span>
         </button>
 
-        <!-- Skip Back 5 Seconds (-5s) -->
-        <button onclick="skipSeconds(-5)" class="px-3 py-2 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-amber-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 transition flex items-center gap-1.5 font-bold text-xs shadow-sm active:scale-95" title="Rewind 5 Seconds (Left Arrow)">
-          <svg class="w-5 h-5 text-amber-600 dark:text-amber-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <button onclick="skipSeconds(-5)" class="skip-btn" title="Rewind 5 Seconds (Left Arrow)">
+          <svg width="18" height="18" fill="none" stroke="#f59e0b" stroke-width="2.4" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12.066 11.2a1 1 0 000 1.6l5.334 4A1 1 0 0019 16V8a1 1 0 00-1.6-.8l-5.333 4zM4.066 11.2a1 1 0 000 1.6l5.334 4A1 1 0 0011 16V8a1 1 0 00-1.6-.8l-5.334 4z" />
           </svg>
           <span>-5s</span>
         </button>
 
-        <!-- Big Play / Pause Button -->
-        <button id="playPauseBtn" onclick="togglePlayPause()" class="w-14 h-14 rounded-full bg-gradient-to-br from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-white shadow-lg shadow-orange-500/30 flex items-center justify-center transition transform active:scale-95" title="Play / Pause (Spacebar)">
-          <svg id="playIcon" class="w-7 h-7 fill-current ml-0.5" viewBox="0 0 24 24">
+        <button id="playPauseBtn" onclick="togglePlayPause()" class="play-main-btn" title="Play / Pause (Spacebar)">
+          <svg id="playIcon" width="26" height="26" fill="currentColor" viewBox="0 0 24 24" style="margin-left: 2px;">
             <path d="M8 5v14l11-7z" />
           </svg>
-          <svg id="pauseIcon" class="w-7 h-7 fill-current hidden" viewBox="0 0 24 24">
+          <svg id="pauseIcon" width="26" height="26" fill="currentColor" viewBox="0 0 24 24" class="hidden">
             <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
           </svg>
         </button>
 
-        <!-- Skip Forward 5 Seconds (+5s) -->
-        <button onclick="skipSeconds(5)" class="px-3 py-2 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-amber-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 transition flex items-center gap-1.5 font-bold text-xs shadow-sm active:scale-95" title="Forward 5 Seconds (Right Arrow)">
+        <button onclick="skipSeconds(5)" class="skip-btn" title="Forward 5 Seconds (Right Arrow)">
           <span>+5s</span>
-          <svg class="w-5 h-5 text-amber-600 dark:text-amber-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <svg width="18" height="18" fill="none" stroke="#f59e0b" stroke-width="2.4" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M11.933 12.8a1 1 0 000-1.6L6.6 7.2A1 1 0 005 8v8a1 1 0 001.6.8l5.333-4zM19.933 12.8a1 1 0 000-1.6l-5.333-4A1 1 0 0013 8v8a1 1 0 001.6.8l5.333-4z" />
           </svg>
         </button>
 
-        <!-- Next Question -->
-        <button onclick="nextQuestion()" class="p-2.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition flex flex-col items-center" title="Next Question">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <button onclick="nextQuestion()" class="nav-q-btn" title="Next Question">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M13 5l7 7-7 7M5 5l7 7-7 7" />
           </svg>
-          <span class="text-[10px] font-medium mt-0.5 hidden sm:block">Next Q</span>
+          <span>Next Q</span>
         </button>
-
       </div>
     </div>
   </footer>
 
-  <!-- Toast Message Box (No alert() used!) -->
-  <div id="toastBox" class="fixed top-20 right-4 z-50 pointer-events-none opacity-0 transition-opacity duration-300 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-xl border border-slate-700">
-    Message
-  </div>
+  <!-- Toast Box -->
+  <div id="toastBox" class="toast">Message</div>
 
   <script>
     // =========================================================================
-    // COMPLETE MANGLISH DATASET: MODULES 1, 2, 3, AND 4 FROM SRINIVAS UNIVERSITY PDF
-    // Every question follows:
-    // 1. Exam Question (Exact question from the Question Bank)
-    // 2. 7th-Grade Simple Manglish Explanation (Malayalam + English mixture, super easy!)
-    // 3. Exact Exam Answer (Crystal clear English points & code ready for BCA exams)
+    // COMPLETE MANGLISH + EXAM DATASET FOR MODULES 1, 2, 3, AND 4
+    // (Srinivas University BCA V Semester - LAMP Technology Question Bank)
     // =========================================================================
     const MODULES_DATA = {
       1: {
         id: 1,
         shortTitle: "Module 1",
         title: "Module 1: Linux Operating System",
-        subtitle: "Kernel, Shell, Daemons, Permissions & File Hierarchy",
         description: "Namaskaram machane! Ee episode-il nammukku Linux engane work cheyyunnu ennu oru school story pole padikkam—Kernel aanu Principal, Daemons aanu silent night-guards, pinne chmod numbers aanu room locks!",
         questions: [
-          // 1-MARK OBJECTIVE (Q1 - Q20)
           {
             num: "Q1",
             type: "1mark",
@@ -295,7 +1053,7 @@
             type: "1mark",
             marks: "1 Mark MCQ",
             question: "What is the full form of VFS in operating systems?",
-            analogy: "VFS ennal oru universal translator pole aanu. Pen drive aayalum, hard disk aayalum, CD aayalum—ella files-um oru pole read cheyyan Linux-ne sahayikkunna Virtual File System aanu VFS.",
+            analogy: "VFS ennal oru universal translator pole aanu. Pen drive aayalum, hard disk aayalum, CD aayalum, ella files-um oru pole read cheyyan Linux-ne sahayikkunna Virtual File System aanu VFS.",
             examAnswer: "Answer: a) Virtual File System",
             code: ""
           },
@@ -304,7 +1062,7 @@
             type: "1mark",
             marks: "1 Mark MCQ",
             question: "What is the full form of IPC used in operating systems?",
-            analogy: "Class-il irikkunna randu kuttikal thammil secret notes pass cheyyunnathu pole, computer-il run cheyyunna randu programs thammil data share cheyyan upayogikkunna vazhi aanu IPC—Inter-Process Communication.",
+            analogy: "Class-il irikkunna randu kuttikal thammil secret notes pass cheyyunnathu pole, computer-il run cheyyunna randu programs thammil data share cheyyan upayogikkunna vazhi aanu IPC, Inter-Process Communication.",
             examAnswer: "Answer: a) Inter-Process Communication",
             code: ""
           },
@@ -322,7 +1080,7 @@
             type: "1mark",
             marks: "1 Mark MCQ",
             question: "What is the full form of PID in process management?",
-            analogy: "School-il ella students-inum oru unique Roll Number ullathu pole, Linux-il run cheyyunna ella program-inum kittunna unique number aanu PID—Process Identification Number.",
+            analogy: "School-il ella students-inum oru unique Roll Number ullathu pole, Linux-il run cheyyunna ella program-inum kittunna unique number aanu PID, Process Identification Number.",
             examAnswer: "Answer: a) Process Identification Number",
             code: ""
           },
@@ -331,7 +1089,7 @@
             type: "1mark",
             marks: "1 Mark MCQ",
             question: "Which directory contains special device files in Linux?",
-            analogy: "Linux-il /dev ennal 'devices' ennanu. Keyboard, mouse, printer, hard disk thudangiya hardware ellaam files aayi store cheythirikkunna hardware cupboard aanu /dev folder.",
+            analogy: "Linux-il /dev ennal devices ennanu. Keyboard, mouse, printer, hard disk thudangiya hardware ellaam files aayi store cheythirikkunna hardware cupboard aanu /dev folder.",
             examAnswer: "Answer: c) /dev",
             code: ""
           },
@@ -340,7 +1098,7 @@
             type: "1mark",
             marks: "1 Mark MCQ",
             question: "Which Linux command is used to list the contents of a directory?",
-            analogy: "'ls' ennal 'list' ennanu short form. Oru bag thurannu athinte ullil enthellam books undennu nokkunnathu pole, folder-inte ullile files kaanan 'ls' command use cheyyunnu.",
+            analogy: "ls ennal list ennanu short form. Oru bag thurannu athinte ullil enthellam books undennu nokkunnathu pole, folder-inte ullile files kaanan ls command use cheyyunnu.",
             examAnswer: "Answer: c) ls",
             code: ""
           },
@@ -349,7 +1107,7 @@
             type: "1mark",
             marks: "1 Mark MCQ",
             question: "Which Linux command is used to list currently running processes?",
-            analogy: "'ps' ennal 'process status' aanu. Class-il aarokke present aanennu attendance edukkunnathu pole, ippol computer-il ethokke programs active aayi run cheyyunnu ennu kaanan 'ps' upayogikkunnu.",
+            analogy: "ps ennal process status aanu. Class-il aarokke present aanennu attendance edukkunnathu pole, ippol computer-il ethokke programs active aayi run cheyyunnu ennu kaanan ps upayogikkunnu.",
             examAnswer: "Answer: a) ps (Ps)",
             code: ""
           },
@@ -376,7 +1134,7 @@
             type: "1mark",
             marks: "1 Mark MCQ",
             question: "Predict how many IP addresses are required if 10 IP-based virtual hosts are configured.",
-            analogy: "IP-based hosting-il oro website-inum swanthamayi oru house number (IP address) venam. Appol 10 websites undengil 10 separate IP addresses thanne venam!",
+            analogy: "IP-based hosting-il oro website-inum swanthamayi oru house number, athayathu IP address venam. Appol 10 websites undengil 10 separate IP addresses thanne venam!",
             examAnswer: "Answer: c) 10",
             code: ""
           },
@@ -385,7 +1143,7 @@
             type: "1mark",
             marks: "1 Mark MCQ",
             question: "If a Linux service continues running in the background without direct user interaction, what Linux concept is being used?",
-            analogy: "Question-il 'running in the background without direct user interaction' ennu kandal udane ortholum—athu nammude silent background helper, Daemon aanu!",
+            analogy: "Question-il running in the background without direct user interaction ennu kandal udane ortholum, athu nammude silent background helper Daemon aanu!",
             examAnswer: "Answer: b) Daemon",
             code: ""
           },
@@ -394,7 +1152,7 @@
             type: "1mark",
             marks: "1 Mark MCQ",
             question: "How would you check the memory usage details of a Linux system using the kernel-provided filesystem?",
-            analogy: "/proc folder Linux-inte live brain stats kaanikkunnu. Athinte ullile 'meminfo' file nokkiyal RAM memory ethra use aayi ennu live aayi ariyam.",
+            analogy: "/proc folder Linux-inte live brain stats kaanikkunnu. Athinte ullile meminfo file nokkiyal RAM memory ethra use aayi ennu live aayi ariyam.",
             examAnswer: "Answer: b) /proc/meminfo",
             code: ""
           },
@@ -403,7 +1161,7 @@
             type: "1mark",
             marks: "1 Mark MCQ",
             question: "Which command would you use to give full permission only to the owner of a file?",
-            analogy: "Linux permission-il 7 ennal full power (Read 4 + Write 2 + Execute 1 = 7), pinne 0 ennal no access. Appol 700 koduthal Owner-inu mathram full permission kittum, vere aarkkum pattila!",
+            analogy: "Linux permission-il 7 ennal full power, Read 4 plus Write 2 plus Execute 1 equals 7, pinne 0 ennal no access. Appol chmod 700 koduthal Owner-inu mathram full permission kittum!",
             examAnswer: "Answer: c) chmod 700 filename",
             code: ""
           },
@@ -421,7 +1179,7 @@
             type: "1mark",
             marks: "1 Mark MCQ",
             question: "Which system call would you use to inspect and debug the internal state of a running process?",
-            analogy: "'ptrace' ennal 'process trace' aanu. Run cheyyunna oru program-inte ullil enthu nadakkunnu ennu magnifying glass vechu nokki bugs fix cheyyan ptrace() use cheyyunnu.",
+            analogy: "ptrace ennal process trace aanu. Run cheyyunna oru program-inte ullil enthu nadakkunnu ennu magnifying glass vechu nokki bugs fix cheyyan ptrace use cheyyunnu.",
             examAnswer: "Answer: c) ptrace()",
             code: ""
           },
@@ -430,7 +1188,7 @@
             type: "1mark",
             marks: "1 Mark MCQ",
             question: "How would you use the chmod command to allow only the owner to read and write a file?",
-            analogy: "Read-inu 4, Write-inu 2. Randum koodi koottiyal 4 + 2 = 6. Appol chmod 600 koduthal Owner-inu mathram read-um write-um cheyyam!",
+            analogy: "Read-inu 4, Write-inu 2. Randum koodi koottiyal 4 plus 2 equals 6. Appol chmod 600 koduthal Owner-inu mathram read-um write-um cheyyam!",
             examAnswer: "Answer: c) chmod 600 filename",
             code: ""
           },
@@ -439,7 +1197,7 @@
             type: "1mark",
             marks: "1 Mark MCQ",
             question: "How would you check the permissions of a file or directory in Linux?",
-            analogy: "'ls -l' ennal 'long listing' aanu. Oru file-inte full report card—owner aaranu, permissions enthaanu—ellaam kaanan 'ls -l' use cheyyunnu.",
+            analogy: "ls -l ennal long listing aanu. Oru file-inte full report card, owner aaranu, permissions enthaanu, ellaam kaanan ls -l use cheyyunnu.",
             examAnswer: "Answer: b) ls -l filename/directory",
             code: ""
           },
@@ -448,7 +1206,7 @@
             type: "1mark",
             marks: "1 Mark MCQ",
             question: "What would happen if you set a file's permission to 777?",
-            analogy: "777 koduthal ella vathilum thurannu idunnathu pole aanu! Owner-um, Group-um, Others-um—ellaavarkkum aa file read cheyyam, edit cheyyam, execute cheyyam.",
+            analogy: "777 koduthal ella vathilum thurannu idunnathu pole aanu! Owner-um, Group-um, Others-um, ellaavarkkum aa file read cheyyam, edit cheyyam, execute cheyyam.",
             examAnswer: "Answer: c) Everyone can read, write, and execute the file",
             code: ""
           },
@@ -457,18 +1215,16 @@
             type: "1mark",
             marks: "1 Mark MCQ",
             question: "What character would you use to continue a Linux configuration directive onto the next line?",
-            analogy: "Oru line-inte avasanam backslash (\\) ittal Linux-inodu parayukayanu: 'Njan paranjathu theernnittilla ketto, adutha line-ilum koodi vaayikkuka!'",
+            analogy: "Oru line-inte avasanam backslash ittal Linux-inodu parayukayanu: Njan paranjathu theernnittilla ketto, adutha line-ilum koodi vaayikkuka!",
             examAnswer: "Answer: c) \\ (Backslash)",
             code: ""
           },
-
-          // 3-MARK SHORT ANSWERS (Q21 - Q30)
           {
             num: "Q21",
             type: "3mark",
             marks: "3 Marks Short",
             question: "Define the permission string -rwxrw-r-- in Linux.",
-            analogy: "Ee 10 letters-ne 4 bhagam aayi split cheyyuka: aadyathe '-' normal file aanennu kanikkunnu. Adutha 3 letters 'rwx' Owner-inu full power, adutha 'rw-' Group-inu read & write, avasanathe 'r--' Others-inu read mathram!",
+            analogy: "Ee 10 letters-ne 4 bhagam aayi split cheyyuka: aadyathe dash normal file aanennu kanikkunnu. Adutha 3 letters rwx Owner-inu full power, adutha rw- Group-inu read and write, avasanathe r-- Others-inu read mathram!",
             examAnswer: "-rwxrw-r-- represents file type and permissions:\n• - → Regular file\n• rwx → Owner has read, write, and execute permissions.\n• rw- → Group has read and write permissions.\n• r-- → Others have only read permission.",
             code: ""
           },
@@ -477,7 +1233,7 @@
             type: "3mark",
             marks: "3 Marks Short",
             question: "Define the three categories of users in Linux file permissions and their roles.",
-            analogy: "Ninte oru secret diary-inte karyam alochikkuka: 'Owner' ennal diary ezhuthiya nee; 'Group' ennal ninte close friends club; 'Others' ennal school-ile baakki ella kuttikalum.",
+            analogy: "Ninte oru secret diary-inte karyam alochikkuka: Owner ennal diary ezhuthiya nee; Group ennal ninte close friends club; Others ennal school-ile baakki ella kuttikalum.",
             examAnswer: "The three categories of users in Linux file permissions are:\n• Owner (User): The user who owns or created the file.\n• Group: A collection of users who share common access permissions to the file.\n• Others: All users who are neither the owner nor members of the file's group.",
             code: ""
           },
@@ -486,7 +1242,7 @@
             type: "3mark",
             marks: "3 Marks Short",
             question: "List and define three types of processes in Linux.",
-            analogy: "Moonnu type processes valare easy aanu: 1. Interactive—nammal buttons press cheythu kalikkunna video game pole. 2. Batch—washing machine-il dress ittu automatic aayi queue-il wash cheyyunnathu pole. 3. Daemon—kitchen-il silent aayi run cheyyunna fridge pole!",
+            analogy: "Moonnu type processes valare easy aanu: 1. Interactive, nammal buttons press cheythu kalikkunna video game pole. 2. Batch, washing machine-il dress ittu automatic aayi queue-il wash cheyyunnathu pole. 3. Daemon, kitchen-il silent aayi run cheyyunna fridge pole!",
             examAnswer: "• Interactive Process: A process that runs directly in response to user commands or interaction.\n• Batch Process: A process that runs a set of tasks automatically from a queue without direct user interaction.\n• Daemon: A background process that runs continuously or waits for requests to provide services to the system or users.",
             code: ""
           },
@@ -504,7 +1260,7 @@
             type: "3mark",
             marks: "3 Marks Short",
             question: "Define the significance of Read, Write, and Execute permissions in Linux.",
-            analogy: "Read (r) ennal book thurannu vaayikkuka. Write (w) ennal athil ezhuthuka allengil edit cheyyuka. Execute (x) ennal oru program run cheyyuka allengil oru folder-inte ullil kayaruka.",
+            analogy: "Read ennal book thurannu vaayikkuka. Write ennal athil ezhuthuka allengil edit cheyyuka. Execute ennal oru program run cheyyuka allengil oru folder-inte ullil kayaruka.",
             examAnswer: "• Read (r): Allows a user to view or read the contents of a file. For a directory, it allows listing its contents.\n• Write (w): Allows a user to modify or change the contents of a file. For a directory, it allows creating, deleting, or renaming files.\n• Execute (x): Allows a user to run a file as a program. For a directory, it allows entering or accessing the directory.",
             code: ""
           },
@@ -513,7 +1269,7 @@
             type: "3mark",
             marks: "3 Marks Short",
             question: "Describe the two distinct regions of system memory in Linux.",
-            analogy: "Oru hotel imagine cheyyuka: 'User Space' ennal customers safely irunnu bhakshanam kazhikkunna dining hall. 'Kernel Space' ennal trained chefs mathram kayarunna hot kitchen—system calls vazhi mathrame dining hall-il ninnum kitchen-il order kodukkan pattoo!",
+            analogy: "Oru hotel imagine cheyyuka: User Space ennal customers safely irunnu bhakshanam kazhikkunna dining hall. Kernel Space ennal trained chefs mathram kayarunna hot kitchen. System calls vazhi mathrame dining hall-il ninnum kitchen-il order kodukkan pattoo!",
             examAnswer: "• User Space: Memory area where user applications and processes run. User programs have limited access to system resources.\n• Kernel Space: Memory area where the Linux kernel runs and manages system resources. User programs access kernel services through system calls.",
             code: ""
           },
@@ -522,7 +1278,7 @@
             type: "3mark",
             marks: "3 Marks Short",
             question: "List and explain any six common Linux file system commands.",
-            analogy: "Linux-ile 6 daily magic spells ivayanu: ls (list kaanan), pwd (nammal ippol evide aanennu ariyan), cd (folder maaran), mkdir (puthiya folder undakkan), cp (copy cheyyan), pinne rm (delete cheyyan).",
+            analogy: "Linux-ile 6 daily magic spells ivayanu: ls list kaanan, pwd nammal ippol evide aanennu ariyan, cd folder maaran, mkdir puthiya folder undakkan, cp copy cheyyan, pinne rm delete cheyyan.",
             examAnswer: "• ls: Lists directory contents\n• pwd: Displays the current working directory\n• cd: Changes the current directory\n• mkdir: Creates a new directory\n• cp: Copies files or directories\n• rm: Removes files or directories",
             code: ""
           },
@@ -531,7 +1287,7 @@
             type: "3mark",
             marks: "3 Marks Short",
             question: "Define a Linux kernel and state its main role.",
-            analogy: "Nammude software-um physical hardware-um (CPU, RAM) thammil samsarippikkunna main bridge aanu Linux Kernel. Oru traffic police pole ella resources-um smooth aayi manage cheyyunnu.",
+            analogy: "Nammude software-um physical hardware-um, CPU and RAM, thammil samsarippikkunna main bridge aanu Linux Kernel. Oru traffic police pole ella resources-um smooth aayi manage cheyyunnu.",
             examAnswer: "• The Linux kernel is the core part of the operating system.\n• It acts as an interface between hardware and software.\n• Its main role is to manage system resources such as the CPU, memory, and hardware devices, and provide essential services to user applications.",
             code: ""
           },
@@ -553,14 +1309,12 @@
             examAnswer: "• Resource management is the process of controlling and allocating system resources such as the CPU, memory, storage, and hardware devices.\n• Linux allocates these resources to processes and users efficiently to ensure proper system operation.\n• It helps processes share system resources properly.",
             code: ""
           },
-
-          // 5-MARK LONG ANSWERS (Q31 - Q40)
           {
             num: "Q31",
             type: "5mark",
             marks: "5 Marks Long",
             question: "List and define different types of file system permissions in Linux.",
-            analogy: "Ella file-inum 3 switches undu: Read (vaayikkan), Write (edit cheyyan), Execute (run/enter cheyyan). Ithu Owner, Group, Others enna 3 users-inu set cheyyam, 'ls -l' vechu kaanam!",
+            analogy: "Ella file-inum 3 switches undu: Read vaayikkan, Write edit cheyyan, Execute run or enter cheyyan. Ithu Owner, Group, Others enna 3 users-inu set cheyyam, ls -l vechu kaanam!",
             examAnswer: "Linux provides three basic file system permissions:\n1. Read (r):\n• For a file: Allows the user to view its contents.\n• For a directory: Allows the user to list its contents.\n2. Write (w):\n• For a file: Allows the user to modify its contents.\n• For a directory: Allows the user to add, delete, or rename files.\n3. Execute (x):\n• For a file: Allows the user to run the file or program.\n• For a directory: Allows the user to enter the directory and access its contents.\n\nPermissions are assigned to three categories of users: Owner, Group, and Others. They can be viewed using the ls -l command.\nExample: -rw-r--r-- (- Regular file, rw- Owner can read/write, r-- Group can read, r-- Others can read).",
             code: ""
           },
@@ -569,7 +1323,7 @@
             type: "5mark",
             marks: "5 Marks Long",
             question: "Describe the different permission settings for a directory in Linux.",
-            analogy: "Ee magic math ormathil vekkuka: Read = 4, Write = 2, Execute = 1. Koottiyal 7 = full access, 5 = read + enter, 6 = read + write, 0 = locked! Exam-il ee 6 chmod numbers ezhuthiyal full marks kittum.",
+            analogy: "Ee magic math ormathil vekkuka: Read equals 4, Write equals 2, Execute equals 1. Koottiyal 7 full access, 5 read plus enter, 6 read plus write, 0 locked! Exam-il ee 6 chmod numbers ezhuthiyal full marks kittum.",
             examAnswer: "The chmod command is used to control access permissions for directories. Common permission settings are:\n• 777 (rwxrwxrwx): No restrictions. Owner, group, and others have read, write, and execute permissions.\n• 755 (rwxr-xr-x): Owner has full permissions; group and others can read and execute.\n• 700 (rwx------): Only the owner has read, write, and execute permissions.\n• 666 (rw-rw-rw-): All users can read and write.\n• 644 (rw-r--r--): Owner can read and write; group and others can only read.\n• 600 (rw-------): Only the owner can read and write; others have no permissions.",
             code: "chmod 755 directory_name"
           },
@@ -578,7 +1332,7 @@
             type: "5mark",
             marks: "5 Marks Long",
             question: "Describe the Architecture of the Linux Operating System.",
-            analogy: "Oru 4-layer burger alochikkuka: ettom mukalil User Applications (browser, games), athinu thazhe O/S Services (shell, libraries), nadukku main patty aaya Linux Kernel, ettom adiyil Hardware Controllers (CPU, RAM, disk).",
+            analogy: "Oru 4-layer burger alochikkuka: ettom mukalil User Applications, athinu thazhe O/S Services, nadukku main patty aaya Linux Kernel, ettom adiyil Hardware Controllers.",
             examAnswer: "The Linux operating system consists of four major subsystems:\n1. User Applications: Programs used by users to perform tasks, such as word processors, web browsers, and media players.\n2. Operating System Services: Provide essential services to users and applications. Examples include the command shell, windowing system, system libraries, and compilers.\n3. Linux Kernel: The core of the Linux operating system. It manages system resources and controls access to hardware such as the CPU, memory, and devices.\n4. Hardware Controllers: Consists of physical hardware components of the computer, such as the CPU, memory, hard disk, and network devices.",
             code: "[User Applications] -> [O/S Services] -> [Linux Kernel] -> [Hardware Controllers]"
           },
@@ -587,7 +1341,7 @@
             type: "5mark",
             marks: "5 Marks Long",
             question: "List the different subsystems of the Linux kernel.",
-            analogy: "Linux Kernel-inu 5 helper departments undu: SCHED (CPU timekeeper), MM (RAM memory manager), VFS (file translator), NET (network/Wi-Fi), pinne IPC (programs thammilulla chat).",
+            analogy: "Linux Kernel-inu 5 helper departments undu: SCHED CPU timekeeper, MM RAM memory manager, VFS file translator, NET network and Wi-Fi, pinne IPC programs thammilulla chat.",
             examAnswer: "The Linux kernel is composed of five main subsystems:\n1. Process Scheduler (SCHED): Controls the access of processes to the CPU and ensures fair CPU time for different processes.\n2. Memory Manager (MM): Manages the main memory and allows multiple processes to safely share memory. It also supports virtual memory.\n3. Virtual File System (VFS): Provides a common interface for accessing different file systems and hardware devices.\n4. Network Interface (NET): Provides support for network communication and different networking hardware.\n5. Inter-Process Communication (IPC): Provides mechanisms for communication between processes running on the same Linux system.",
             code: ""
           },
@@ -596,7 +1350,7 @@
             type: "5mark",
             marks: "5 Marks Long",
             question: "List and explain the different types of files supported by the Linux file system.",
-            analogy: "Linux-il oru famous dialogue undu: 'Everything is a file!' Normal documents mathram alla, folders, keyboard/printer devices, shortcuts (links), sockets, pipes—ellaam Linux-il files aanu!",
+            analogy: "Linux-il oru famous dialogue undu: Everything is a file! Normal documents mathram alla, folders, keyboard and printer devices, links, sockets, pipes, ellaam Linux-il files aanu!",
             examAnswer: "In Linux, 'Everything is a file.' The main types of files are:\n1. Regular Files: Contain normal data. Examples: text files, images, executable programs, and documents.\n2. Directories: A special file that contains a list of other files and directories. Example: /home, /etc, /var.\n3. Special Files: Represent hardware devices and are mainly found in the /dev directory (e.g., keyboard, hard disk, printer).\n4. Links: Allow a file or directory to be accessed from multiple locations in the file system (act as another reference/shortcut).\n5. Sockets: Special files used for communication between processes.\n6. Named Pipes: Allow processes to communicate with each other by transferring data from one process to another.",
             code: ""
           },
@@ -605,7 +1359,7 @@
             type: "5mark",
             marks: "5 Marks Long",
             question: "Explain the role of the Linux kernel in an operating system.",
-            analogy: "Kernel ennal Principal + Security Guard + Traffic Police ellaam koodi chernna oru super-manager aanu. CPU, RAM, drivers, file systems, security—ellaam handle cheyyunnathu Kernel aanu.",
+            analogy: "Kernel ennal Principal, Security Guard, Traffic Police ellaam koodi chernna oru super-manager aanu. CPU, RAM, drivers, file systems, security, ellaam handle cheyyunnathu Kernel aanu.",
             examAnswer: "The Linux kernel is the core component of the operating system. It acts as a bridge between user applications and computer hardware. Its main roles include:\n• Managing CPU and memory resources.\n• Managing processes and their execution.\n• Controlling hardware devices through device drivers.\n• Managing files and file systems.\n• Providing system calls for communication between user applications and the kernel.\n• Maintaining security and protection between user space and kernel space.",
             code: ""
           },
@@ -614,7 +1368,7 @@
             type: "5mark",
             marks: "5 Marks Long",
             question: "Explain the difference between user space and kernel space in Linux.",
-            analogy: "User Space ennal safe aaya playground—ivide apps-inu limited access mathrame ullu. Kernel Space ennal guarded engine room—ivide hardware-il direct access undu. Randum system calls vazhi connect cheyyunnu.",
+            analogy: "User Space ennal safe aaya playground, ivide apps-inu limited access mathrame ullu. Kernel Space ennal guarded engine room, ivide hardware-il direct access undu. Randum system calls vazhi connect cheyyunnu.",
             examAnswer: "Differences between User Space and Kernel Space:\n• Location: User Space is where user applications run; Kernel Space is where the Linux kernel runs.\n• Hardware Access: User Space has limited access to hardware; Kernel Space has direct access to hardware and system resources.\n• Memory Protection: User programs cannot directly access kernel memory; Kernel handles system calls and manages hardware.\n• Communication: User programs talk to the kernel using system calls.\n• Examples: User Space has browsers and text editors; Kernel Space has kernel code and device drivers.",
             code: ""
           },
@@ -623,7 +1377,7 @@
             type: "5mark",
             marks: "5 Marks Long",
             question: "Explain the Linux file system hierarchy.",
-            analogy: "Linux folders oru thalakizhaaya maram (upside-down tree) pole aanu! Ettom mukalil root '/' undu. Athinu thazhe /home (nammude rooms), /bin (tools), /etc (rulebooks), /dev (devices), /tmp (rough book).",
+            analogy: "Linux folders oru thalakizhaaya maram pole aanu! Ettom mukalil root slash undu. Athinu thazhe /home nammude rooms, /bin tools, /etc rulebooks, /dev devices, /tmp rough book.",
             examAnswer: "The Linux file system is organized in a hierarchical structure starting from the root directory (/):\n• /bin - Contains essential commands used by users and the system.\n• /boot - Contains files required for booting the Linux operating system.\n• /dev - Contains special files that represent hardware devices.\n• /etc - Contains system configuration files.\n• /home - Contains the personal directories and files of users.\n• /proc - Provides information about running processes and system information.\n• /tmp - Stores temporary files.\n• /var - Contains variable data such as log files, caches, and spool files.",
             code: ""
           },
@@ -632,7 +1386,7 @@
             type: "5mark",
             marks: "5 Marks Long",
             question: "Explain the main features of the Linux Operating System.",
-            analogy: "Enthukondanu Linux ithra famous? Code free aayi kaanam (Open Source), kure perkku orumichu use cheyyam (Multiuser), kure pani orumichu nadakkum (Multitasking), pinne eppozhum crash aakilla!",
+            analogy: "Enthukondanu Linux ithra famous? Code free aayi kaanam Open Source, kure perkku orumichu use cheyyam Multiuser, kure pani orumichu nadakkum Multitasking, pinne eppozhum crash aakilla!",
             examAnswer: "Important features of Linux:\n• Open Source: Source code is freely available and can be studied, modified, and distributed.\n• Multiuser: Multiple users can use the system and access its resources simultaneously.\n• Multitasking: Multiple processes can run simultaneously.\n• Portable: Can run on different types of hardware and computer systems.\n• Secure: Provides user authentication, file permissions, and access control.\n• Stable and Reliable: Can run for long periods with fewer system crashes.\n• Networking Support: Strong support for network communication and services.\n• Hierarchical File System: Tree-like structure starting from root (/).",
             code: ""
           },
@@ -652,16 +1406,14 @@
         id: 2,
         shortTitle: "Module 2",
         title: "Module 2: Apache Web Server",
-        subtitle: "Web Hosting, Virtual Hosts, .htaccess, Logs, CGI & SSL",
         description: "Apache-ne oru friendly restaurant waiter pole alochikkuka! Nammude browser webpage order cheyyumpol, kitchen-il ninnum file eduthu serve cheyyunna waiter aanu Apache.",
         questions: [
-          // 1-MARK OBJECTIVE (Q1 - Q20)
           {
             num: "Q1",
             type: "1mark",
             marks: "1 Mark MCQ",
             question: "What is Apache?",
-            analogy: "Internet-ile digital waiter aanu Apache—browser chodikkunna webpages eduthu screen-il ethichu tharunna web server software!",
+            analogy: "Internet-ile digital waiter aanu Apache. Browser chodikkunna webpages eduthu screen-il ethichu tharunna web server software!",
             examAnswer: "Answer: c) A web server",
             code: ""
           },
@@ -670,7 +1422,7 @@
             type: "1mark",
             marks: "1 Mark MCQ",
             question: "Which command installs Apache on Ubuntu/Debian?",
-            analogy: "Ubuntu-vil 'apt' aanu app store command, pinne Apache-yude package peru 'apache2' ennanu. Appol 'apt install apache2'!",
+            analogy: "Ubuntu-vil apt aanu app store command, pinne Apache-yude package peru apache2 ennanu. Appol apt install apache2!",
             examAnswer: "Answer: d) apt install apache2",
             code: ""
           },
@@ -688,7 +1440,7 @@
             type: "1mark",
             marks: "1 Mark MCQ",
             question: "Which file contains Apache error logs in Ubuntu?",
-            analogy: "Apache-il enthengilum problem allengil broken page vannaal, athu ezhuthi vekkunnathu 'error.log' file-il aanu.",
+            analogy: "Apache-il enthengilum problem allengil broken page vannaal, athu ezhuthi vekkunnathu error.log file-il aanu.",
             examAnswer: "Answer: d) error.log",
             code: ""
           },
@@ -697,7 +1449,7 @@
             type: "1mark",
             marks: "1 Mark MCQ",
             question: "Which Apache directive specifies the main directory where website files are stored?",
-            analogy: "Nammude website files ellaam sookshichu vekkunna main folder (sadharana /var/www/html) kanikkunna directive aanu DocumentRoot.",
+            analogy: "Nammude website files ellaam sookshichu vekkunna main folder kanikkunna directive aanu DocumentRoot.",
             examAnswer: "Answer: c) DocumentRoot",
             code: ""
           },
@@ -706,7 +1458,7 @@
             type: "1mark",
             marks: "1 Mark MCQ",
             question: "Which Apache option is used to disable directory listing?",
-            analogy: "'Options -Indexes' le minus sign (-) folder-ile files-inte list kaanikkunnathu off cheyyunnu, athayathu strangers-inu folder ullil snoop cheyyan pattila!",
+            analogy: "Options -Indexes le minus sign folder-ile files-inte list kaanikkunnathu off cheyyunnu, athayathu strangers-inu folder ullil snoop cheyyan pattila!",
             examAnswer: "Answer: b) Options -Indexes",
             code: ""
           },
@@ -715,7 +1467,7 @@
             type: "1mark",
             marks: "1 Mark MCQ",
             question: "Which file is used for directory-level Apache configuration without root access?",
-            analogy: "Main server settings thodathe, oru folder-inu mathram rules ezhuthi ottikkunna sticky note pole aanu '.htaccess' file!",
+            analogy: "Main server settings thodathe, oru folder-inu mathram rules ezhuthi ottikkunna sticky note pole aanu .htaccess file!",
             examAnswer: "Answer: c) .htaccess",
             code: ""
           },
@@ -724,7 +1476,7 @@
             type: "1mark",
             marks: "1 Mark MCQ",
             question: "Which Apache module is used to enable CGI functionality?",
-            analogy: "Apache modules thudangunnathu 'mod_' vechanu. CGI scripts work cheyyan 'mod_cgi' enable cheyyanam.",
+            analogy: "Apache modules thudangunnathu mod_ vechanu. CGI scripts work cheyyan mod_cgi enable cheyyanam.",
             examAnswer: "Answer: d) mod_cgi",
             code: ""
           },
@@ -733,7 +1485,7 @@
             type: "1mark",
             marks: "1 Mark MCQ",
             question: "Which type of virtual hosting allows multiple websites to use a single IP address?",
-            analogy: "Oru apartment building-il (1 IP address) kure veedukal undennu vicharikkuka—oro veettukarum avarde peru (domain name) vechu ariyappedunnu. Athaanu Name-based virtual hosting!",
+            analogy: "Oru apartment building-il kure veedukal undennu vicharikkuka, oro veettukarum avarde domain name vechu ariyappedunnu. Athaanu Name-based virtual hosting!",
             examAnswer: "Answer: b) Name-based virtual hosting",
             code: ""
           },
@@ -742,7 +1494,7 @@
             type: "1mark",
             marks: "1 Mark MCQ",
             question: "Which command is used to restart Apache on Ubuntu?",
-            analogy: "Apache settings maattiyaal udane restart cheyyan Ubuntu-vil 'systemctl restart apache2' adikkuka.",
+            analogy: "Apache settings maattiyaal udane restart cheyyan Ubuntu-vil systemctl restart apache2 adikkuka.",
             examAnswer: "Answer: c) systemctl restart apache2",
             code: ""
           },
@@ -760,7 +1512,7 @@
             type: "1mark",
             marks: "1 Mark MCQ",
             question: "Why is SSL used in Apache?",
-            analogy: "Nammude passwords-um data-yum oru locked armored van-il (encryption) aakki hackers vaayikkathe sookshikkan aanu SSL use cheyyunnathu.",
+            analogy: "Nammude passwords-um data-yum encryption aakki hackers vaayikkathe sookshikkan aanu SSL use cheyyunnathu.",
             examAnswer: "Answer: a) To encrypt data",
             code: ""
           },
@@ -814,7 +1566,7 @@
             type: "1mark",
             marks: "1 Mark MCQ",
             question: "What is the purpose of the ServerName directive?",
-            analogy: "Veettinte munpil vekkunna nameplate pole, server-inte domain name (e.g., www.example.com) ethaanennu parayunna directive aanu ServerName.",
+            analogy: "Veettinte munpil vekkunna nameplate pole, server-inte domain name ethaanennu parayunna directive aanu ServerName.",
             examAnswer: "Answer: a) It identifies the server's domain name",
             code: ""
           },
@@ -823,7 +1575,7 @@
             type: "1mark",
             marks: "1 Mark MCQ",
             question: "Why is a <Directory> block used in Apache?",
-            analogy: "Oru particular folder-inu chuttum oru veli (fence) ketti, aa folder-inu mathram special rules kodukkan <Directory> block upayogikkunnu.",
+            analogy: "Oru particular folder-inu chuttum oru fence ketti, aa folder-inu mathram special rules kodukkan Directory block upayogikkunnu.",
             examAnswer: "Answer: a) To apply rules to a specific directory",
             code: ""
           },
@@ -836,8 +1588,6 @@
             examAnswer: "Answer: a) To verify a user's identity",
             code: ""
           },
-
-          // 3-MARK SHORT ANSWERS (Q21 - Q30)
           {
             num: "Q21",
             type: "3mark",
@@ -852,7 +1602,7 @@
             type: "3mark",
             marks: "3 Marks Short",
             question: "Illustrate the purpose of the .htaccess file.",
-            analogy: "Full building-inte main rules maattathe, ninte swantham room-inte (folder) settings—like URL redirect, password lock—maattan .htaccess file upayogikkunnu.",
+            analogy: "Full building-inte main rules maattathe, ninte swantham room-inte settings, like URL redirect, password lock, maattan .htaccess file upayogikkunnu.",
             examAnswer: "• .htaccess is a configuration file used in Apache for a specific directory or folder.\n• It allows users to change Apache settings without modifying the main configuration file.\n• It can be used for URL redirection, controlling access, and enabling/disabling directory listing.",
             code: ""
           },
@@ -861,7 +1611,7 @@
             type: "3mark",
             marks: "3 Marks Short",
             question: "What does the Options -Indexes directive do in Apache?",
-            analogy: "Oru folder-il index.html illengil Apache ella files-inteyum list kaanikkum. Athu block cheythu '403 Forbidden' kanikkan aanu 'Options -Indexes' idunnathu.",
+            analogy: "Oru folder-il index.html illengil Apache ella files-inteyum list kaanikkum. Athu block cheythu 403 Forbidden kanikkan aanu Options -Indexes idunnathu.",
             examAnswer: "• Options -Indexes disables directory listing in Apache.\n• If a folder does not contain an index file such as index.html, Apache will not show the list of files.\n• Instead, it will display a 403 Forbidden error, helping to prevent users from viewing files in that directory.",
             code: ""
           },
@@ -870,7 +1620,7 @@
             type: "3mark",
             marks: "3 Marks Short",
             question: "Summarize the Apache installation process on Ubuntu.",
-            analogy: "Moonnu simple commands ormathil vekkuka: aadyam 'sudo apt update', pinne 'sudo apt install apache2', avasanam 'sudo systemctl start apache2'!",
+            analogy: "Moonnu simple commands ormathil vekkuka: aadyam sudo apt update, pinne sudo apt install apache2, avasanam sudo systemctl start apache2!",
             examAnswer: "Apache can be installed on Ubuntu using the following commands:\n1. sudo apt update\n2. sudo apt install apache2\nAfter installation, Apache can be started using:\n3. sudo systemctl start apache2",
             code: "sudo apt update\nsudo apt install apache2\nsudo systemctl start apache2"
           },
@@ -879,7 +1629,7 @@
             type: "3mark",
             marks: "3 Marks Short",
             question: "Describe what MIME types do in Apache.",
-            analogy: "Parcel-inte mukalil ottikkunna label pole aanu MIME types! Browser-inodu 'ithu HTML aanu (text/html)' allengil 'ithu photo aanu (image/jpeg)' ennu parayunnu.",
+            analogy: "Parcel-inte mukalil ottikkunna label pole aanu MIME types! Browser-inodu ithu HTML aanu text/html allengil ithu photo aanu image/jpeg ennu parayunnu.",
             examAnswer: "MIME types tell the browser what type of content Apache is sending.\nExamples:\n• HTML → text/html\n• JPEG → image/jpeg\n• PDF → application/pdf\nThey help the browser decide whether to display, download, or handle the file.",
             code: ""
           },
@@ -888,7 +1638,7 @@
             type: "3mark",
             marks: "3 Marks Short",
             question: "Explain the purpose of Apache access and error logs.",
-            analogy: "Apache-inu randu diaries undu: Visitor book aaya Access Log (requests record cheyyan), pinne Complaint book aaya Error Log (problems kandupidikkan).",
+            analogy: "Apache-inu randu diaries undu: Visitor book aaya Access Log requests record cheyyan, pinne Complaint book aaya Error Log problems kandupidikkan.",
             examAnswer: "Apache maintains log files to record server activities and problems:\n• Access Log: Records requests made to the server.\n• Error Log: Records errors and problems encountered by Apache.\nThese logs are useful for monitoring and troubleshooting the web server.",
             code: ""
           },
@@ -915,7 +1665,7 @@
             type: "3mark",
             marks: "3 Marks Short",
             question: "What is the use of DocumentRoot in Apache?",
-            analogy: "Website-inte main files ellaam kidakkunna root folder (/var/www/html) evide aanennu Apache-ku kaanichu kodukkunnathanu DocumentRoot.",
+            analogy: "Website-inte main files ellaam kidakkunna root folder /var/www/html evide aanennu Apache-ku kaanichu kodukkunnathanu DocumentRoot.",
             examAnswer: "• The DocumentRoot directive defines the main folder where a website's files are stored.\n• Example: DocumentRoot /var/www/html\n• Apache looks inside /var/www/html for the requested web pages and other website content. It acts as the root directory of the website.",
             code: "DocumentRoot /var/www/html"
           },
@@ -924,18 +1674,16 @@
             type: "3mark",
             marks: "3 Marks Short",
             question: "Explain what Server Side Includes (SSI) is.",
-            analogy: "Ella .shtml pages-ilum ore header-um footer-um reuse cheyyan Apache-ne sahayikkunna feature aanu Server Side Includes (SSI).",
+            analogy: "Ella .shtml pages-ilum ore header-um footer-um reuse cheyyan Apache-ne sahayikkunna feature aanu Server Side Includes, SSI.",
             examAnswer: "• Server Side Includes (SSI) allows Apache to insert content into HTML pages.\n• It can include files such as headers and footers.\n• It is commonly used with .shtml files.\n• It helps reuse common content across multiple web pages.",
             code: ""
           },
-
-          // 5-MARK LONG ANSWERS (Q31 - Q40)
           {
             num: "Q31",
             type: "5mark",
             marks: "5 Marks Long",
             question: "Explain the different log files used by Apache in Ubuntu and their roles.",
-            analogy: "Exam-il ee randu paths krithyamayi ezhuthanam: /var/log/apache2/error.log (problems solve cheyyan) pinne /var/log/apache2/access.log (visitor IP, URL, status code monitor cheyyan).",
+            analogy: "Exam-il ee randu paths krithyamayi ezhuthanam: /var/log/apache2/error.log problems solve cheyyan, pinne /var/log/apache2/access.log visitor IP, URL, status code monitor cheyyan.",
             examAnswer: "Apache mainly uses two important log files in Ubuntu:\n1. Error Log\n• Location: /var/log/apache2/error.log\n• Records errors and problems in Apache.\n• Helps administrators find and solve server problems (such as configuration or permission errors).\n2. Access Log\n• Location: /var/log/apache2/access.log\n• Records requests made to the Apache server.\n• Contains information such as the requested URL, IP address, time, and status code.\n• Helps administrators monitor website activity.",
             code: ""
           },
@@ -944,7 +1692,7 @@
             type: "5mark",
             marks: "5 Marks Long",
             question: "Explain three important Apache directives with their usage.",
-            analogy: "Moonnu super easy directives padikkam: DocumentRoot (website folder), ServerAdmin (admin email), pinne Options -Indexes (folder list hide cheyyan).",
+            analogy: "Moonnu super easy directives padikkam: DocumentRoot website folder, ServerAdmin admin email, pinne Options -Indexes folder list hide cheyyan.",
             examAnswer: "1. DocumentRoot: Defines the main folder where a website's files are stored (e.g., DocumentRoot /var/www/html). Apache looks here for requested web pages.\n2. ServerAdmin: Specifies the email address of the server administrator (e.g., ServerAdmin admin@example.com) to provide contact info.\n3. Options -Indexes: Disables directory listing in Apache. If a folder lacks index.html, Apache shows a 403 Forbidden error instead of listing files.",
             code: "DocumentRoot /var/www/html\nServerAdmin admin@example.com\nOptions -Indexes"
           },
@@ -953,7 +1701,7 @@
             type: "5mark",
             marks: "5 Marks Long",
             question: "Explain how Apache handles multiple websites using virtual hosting.",
-            analogy: "Apache-il randu tharam Virtual Hosting undu: Name-based (oru IP address-il kure domain names) pinne IP-based (oro website-inum separate IP address).",
+            analogy: "Apache-il randu tharam Virtual Hosting undu: Name-based oru IP address-il kure domain names, pinne IP-based oro website-inum separate IP address.",
             examAnswer: "Apache can host multiple websites on the same server using Virtual Hosting. There are two main types:\n1. Name-based Virtual Hosting:\n• Multiple websites use the same IP address.\n• Different domain names are used for each website.\n• Apache identifies the website using the requested domain name (e.g., example.com and test.com share one IP).\n2. IP-based Virtual Hosting:\n• Each website uses a different IP address.\n• Apache identifies the website based on the IP address requested by the user.\nThus, virtual hosting reduces the need for separate physical servers.",
             code: ""
           },
@@ -962,7 +1710,7 @@
             type: "5mark",
             marks: "5 Marks Long",
             question: "Explain MIME types and how Apache uses them.",
-            analogy: "MIME ennal Multipurpose Internet Mail Extensions. Content-Type header vazhi browser-inodu file-inte type (.html, .jpg, .css, .pdf) paranjukodukkunnathu ithaanu.",
+            analogy: "MIME ennal Multipurpose Internet Mail Extensions. Content-Type header vazhi browser-inodu file-inte type paranjukodukkunnathu ithaanu.",
             examAnswer: "MIME stands for Multipurpose Internet Mail Extensions. MIME types tell the browser what type of content Apache is sending.\nCommon MIME types:\n• .html → text/html\n• .jpg → image/jpeg\n• .css → text/css\n• .pdf → application/pdf\nWhen a user requests a file, Apache identifies its file type and sends the appropriate MIME type to the browser using the Content-Type header, helping the browser correctly display, download, or handle files.",
             code: ""
           },
@@ -980,7 +1728,7 @@
             type: "5mark",
             marks: "5 Marks Long",
             question: "Explain the advantages of virtual hosting in Apache.",
-            analogy: "Virtual hosting carpooling pole aanu—separate servers vaangenda, paisa laabhikkam, resources save cheyyam, ella websites-um oru server-il ninnum easy aayi manage cheyyam!",
+            analogy: "Virtual hosting carpooling pole aanu, separate servers vaangenda, paisa laabhikkam, resources save cheyyam, ella websites-um oru server-il ninnum easy aayi manage cheyyam!",
             examAnswer: "Advantages of virtual hosting in Apache:\n1. Multiple websites can use the same server.\n2. It reduces the need for separate physical servers.\n3. It saves cost and hardware resources.\n4. Different websites can have their own domain names and website folders.\n5. It makes managing multiple websites easier from a single server.",
             code: ""
           },
@@ -989,7 +1737,7 @@
             type: "5mark",
             marks: "5 Marks Long",
             question: "Explain authentication in Apache.",
-            analogy: "Secret pages lock cheyyan Apache Basic Authentication use cheyyunnu. Rules '.htaccess' file-ilum, passwords '.htpasswd' file-ilum store cheyyunnu.",
+            analogy: "Secret pages lock cheyyan Apache Basic Authentication use cheyyunnu. Rules .htaccess file-ilum, passwords .htpasswd file-ilum store cheyyunnu.",
             examAnswer: "Authentication is the process of checking the identity of a user before giving access to a protected area:\n• Apache commonly uses Basic Authentication.\n• The user is asked for a username and password.\n• Apache checks the credentials, and only valid users can access the protected directory.\n• A .htaccess file can be used to configure password protection.\n• The password information is stored in an .htpasswd file.",
             code: ""
           },
@@ -998,7 +1746,7 @@
             type: "5mark",
             marks: "5 Marks Long",
             question: "Explain the main features of Apache Web Server.",
-            analogy: "Apache-yude 5 main superpowers: Linux & Windows support, Virtual Hosting, Authentication security, CGI dynamic content, pinne Modules support!",
+            analogy: "Apache-yude 5 main superpowers: Linux and Windows support, Virtual Hosting, Authentication security, CGI dynamic content, pinne Modules support!",
             examAnswer: "Important features of Apache Web Server:\n• Cross-platform: Supports multiple operating systems such as Linux and Windows.\n• Virtual Hosting: Allows hosting multiple websites on one server.\n• Authentication: Supports password authentication to protect web pages.\n• CGI Support: Supports CGI for generating dynamic web content.\n• Modular Architecture: Supports modules that extend its functionality.",
             code: ""
           },
@@ -1007,7 +1755,7 @@
             type: "5mark",
             marks: "5 Marks Long",
             question: "Explain the purpose of CGI in Apache.",
-            analogy: "Static HTML oru printed poster pole aanu. CGI (Common Gateway Interface) Python, Perl, Bash scripts run cheythu fresh dynamic webpages undakki tharunnu!",
+            analogy: "Static HTML oru printed poster pole aanu. CGI, Common Gateway Interface, Python, Perl, Bash scripts run cheythu fresh dynamic webpages undakki tharunnu!",
             examAnswer: "CGI stands for Common Gateway Interface. It allows Apache to run scripts and produce dynamic web content:\n1. CGI is used to run scripts on the web server.\n2. It can process information submitted through web forms.\n3. CGI can be used with languages such as Perl, Python, and Bash.\n4. The script processes the request and generates a response.\n5. Apache sends the generated result back to the user's browser.",
             code: ""
           },
@@ -1027,16 +1775,14 @@
         id: 3,
         shortTitle: "Module 3",
         title: "Module 3: LAMPP, XHTML, PHP & MySQL",
-        subtitle: "XHTML Rules, PHP Basics, MySQL Users, InnoDB/MyISAM & phpMyAdmin",
         description: "LAMPP team-ne parichayappedam! Linux aanu land, Apache aanu waiter, MySQL aanu filing cabinet, pinne PHP aanu dynamic pages cook cheyyunna chef!",
         questions: [
-          // 1-MARK OBJECTIVE (Q1 - Q20)
           {
             num: "Q1",
             type: "1mark",
             marks: "1 Mark MCQ",
             question: "What is the role of the Apache server in the LAMPP stack?",
-            analogy: "LAMPP stack-il 'A' ennal Apache aanu—athayathu webpages deliver cheyyunna Web server!",
+            analogy: "LAMPP stack-il A ennal Apache aanu, athayathu webpages deliver cheyyunna Web server!",
             examAnswer: "Answer: c) Web server",
             code: ""
           },
@@ -1045,7 +1791,7 @@
             type: "1mark",
             marks: "1 Mark MCQ",
             question: "In XHTML, all tags must be:",
-            analogy: "XHTML oru super-strict teacher pole aanu—ella tags-um krithyamayi close cheythirikkണം, nested aayirikkണം!",
+            analogy: "XHTML oru super-strict teacher pole aanu, ella tags-um krithyamayi close cheythirikkanam, nested aayirikkanam!",
             examAnswer: "Answer: b) Closed properly and nested correctly",
             code: ""
           },
@@ -1054,7 +1800,7 @@
             type: "1mark",
             marks: "1 Mark MCQ",
             question: "Which PHP function is used to retrieve the value of an environment variable?",
-            analogy: "Srinivas University Question Bank key anusarichu option b) get_env() aanu answer (real PHP-yil getenv() aanu, pakshe exam MCQ-il option b mark cheyyuka!).",
+            analogy: "Srinivas University Question Bank key anusarichu option b get_env aanu answer, real PHP-yil getenv aanu, pakshe exam MCQ-il option b mark cheyyuka!",
             examAnswer: "Answer: b) get_env() (as per Question Bank key; standard PHP function is getenv())",
             code: ""
           },
@@ -1063,7 +1809,7 @@
             type: "1mark",
             marks: "1 Mark MCQ",
             question: "What does the FLUSH PRIVILEGES; command do in MySQL?",
-            analogy: "Puthiya user permissions koduthathinu shesham 'Refresh' button adikkunnathu pole, grant tables reload cheyyan FLUSH PRIVILEGES; use cheyyunnu.",
+            analogy: "Puthiya user permissions koduthathinu shesham Refresh button adikkunnathu pole, grant tables reload cheyyan FLUSH PRIVILEGES use cheyyunnu.",
             examAnswer: "Answer: c) Reloads user privileges from the grant tables",
             code: ""
           },
@@ -1081,7 +1827,7 @@
             type: "1mark",
             marks: "1 Mark MCQ",
             question: "Which file extension is used to execute PHP code?",
-            analogy: "PHP code run aavan file name-inte avasanam '.php' ennu thanne save cheyyanam!",
+            analogy: "PHP code run aavan file name-inte avasanam .php ennu thanne save cheyyanam!",
             examAnswer: "Answer: a) .php",
             code: ""
           },
@@ -1090,7 +1836,7 @@
             type: "1mark",
             marks: "1 Mark MCQ",
             question: "What does the PHP echo statement do?",
-            analogy: "Screen-il output print cheyyan upayogikkunna PHP-yude loudspeaker aanu 'echo'.",
+            analogy: "Screen-il output print cheyyan upayogikkunna PHP-yude loudspeaker aanu echo.",
             examAnswer: "Answer: a) Displays output",
             code: ""
           },
@@ -1108,7 +1854,7 @@
             type: "1mark",
             marks: "1 Mark MCQ",
             question: "What is the purpose of myisamchk -r?",
-            analogy: "'-r' ennal 'repair' aanu! Corrupted aaya MyISAM table nannakkan 'myisamchk -r' upayogikkunnu.",
+            analogy: "-r ennal repair aanu! Corrupted aaya MyISAM table nannakkan myisamchk -r upayogikkunnu.",
             examAnswer: "Answer: a) Repairs a MyISAM table",
             code: ""
           },
@@ -1117,7 +1863,7 @@
             type: "1mark",
             marks: "1 Mark MCQ",
             question: "What does <?= $username ?> do in PHP?",
-            analogy: "'<?=' ennal '<?php echo' ennathinte shortcut aanu. $username-inte value udane display cheyyum.",
+            analogy: "Short echo tag ennal PHP echo ennathinte shortcut aanu. username-inte value udane display cheyyum.",
             examAnswer: "Answer: a) Displays the value of $username",
             code: ""
           },
@@ -1126,7 +1872,7 @@
             type: "1mark",
             marks: "1 Mark MCQ",
             question: "Which command would you use to optimize the MyISAM table students?",
-            analogy: "'-o' ennal 'optimize' aanu! Students table fast aakan 'myisamchk -o students.MYI' use cheyyuka.",
+            analogy: "-o ennal optimize aanu! Students table fast aakan myisamchk -o students.MYI use cheyyuka.",
             examAnswer: "Answer: b) myisamchk -o students.MYI",
             code: ""
           },
@@ -1135,7 +1881,7 @@
             type: "1mark",
             marks: "1 Mark MCQ",
             question: "Which PHP statement would you use to display 'Hello, User!' using the short echo tag?",
-            analogy: "Short echo tag eppozhum '<?=' vechanu thudangunnathu—so option b) <?= \"Hello, User!\" ?> aanu shari.",
+            analogy: "Short echo tag eppozhum equal sign vechanu thudangunnathu, so option b aanu shari.",
             examAnswer: "Answer: b) <?= \"Hello, User!\" ?>",
             code: ""
           },
@@ -1144,7 +1890,7 @@
             type: "1mark",
             marks: "1 Mark MCQ",
             question: "Which command would you use to repair the MyISAM table employee?",
-            analogy: "Repair-inu '-r' aanu! Appol 'myisamchk -r employee.MYI' select cheyyuka.",
+            analogy: "Repair-inu -r aanu! Appol myisamchk -r employee.MYI select cheyyuka.",
             examAnswer: "Answer: c) myisamchk -r employee.MYI",
             code: ""
           },
@@ -1162,7 +1908,7 @@
             type: "1mark",
             marks: "1 Mark MCQ",
             question: "Which PHP code would you use to display 'Welcome' as an <h2> heading?",
-            analogy: "PHP echo-inte ullil quotes-il <h2>Welcome</h2> ezhuthiyaal mathi!",
+            analogy: "PHP echo-inte ullil quotes-il h2 Welcome ezhuthiyaal mathi!",
             examAnswer: "Answer: b) <?php echo \"<h2>Welcome</h2>\"; ?>",
             code: ""
           },
@@ -1171,7 +1917,7 @@
             type: "1mark",
             marks: "1 Mark MCQ",
             question: "Which command would you suggest to connect to the MySQL server as the root user?",
-            analogy: "'-u' ennal username (root), '-p' ennal password chodikkan. So 'mysql -u root -p'!",
+            analogy: "-u ennal username root, -p ennal password chodikkan. So mysql -u root -p!",
             examAnswer: "Answer: b) mysql -u root -p",
             code: ""
           },
@@ -1180,7 +1926,7 @@
             type: "1mark",
             marks: "1 Mark MCQ",
             question: "Which command would represent creating a local MySQL user named alice with the password alice123?",
-            analogy: "User-um location-um koodi 'alice'@'localhost' ennu ezhuthi, IDENTIFIED BY 'alice123'; kodukkuka.",
+            analogy: "User-um location-um koodi alice at localhost ennu ezhuthi, IDENTIFIED BY alice123 kodukkuka.",
             examAnswer: "Answer: b) CREATE USER 'alice'@'localhost' IDENTIFIED BY 'alice123';",
             code: ""
           },
@@ -1189,7 +1935,7 @@
             type: "1mark",
             marks: "1 Mark MCQ",
             question: "What command would you use to give all privileges on the college database to the user alice?",
-            analogy: "College database-ile ella tables-inum (college.*) full power kodukkan GRANT ALL PRIVILEGES ON college.* TO 'alice'@'localhost'; upayogikkunnu.",
+            analogy: "College database-ile ella tables-inum full power kodukkan GRANT ALL PRIVILEGES ON college star TO alice at localhost upayogikkunnu.",
             examAnswer: "Answer: b) GRANT ALL PRIVILEGES ON college.* TO 'alice'@'localhost';",
             code: ""
           },
@@ -1198,7 +1944,7 @@
             type: "1mark",
             marks: "1 Mark MCQ",
             question: "A user has been granted new privileges. Which SQL command would you suggest to apply the changes?",
-            analogy: "Puthiya privileges udane apply aavan FLUSH PRIVILEGES; run cheyyuka!",
+            analogy: "Puthiya privileges udane apply aavan FLUSH PRIVILEGES run cheyyuka!",
             examAnswer: "Answer: c) FLUSH PRIVILEGES;",
             code: ""
           },
@@ -1211,14 +1957,12 @@
             examAnswer: "Answer: b) <?= \"Welcome to ICIS!\" ?>",
             code: ""
           },
-
-          // 3-MARK SHORT ANSWERS (Q21 - Q30)
           {
             num: "Q21",
             type: "3mark",
             marks: "3 Marks Short",
             question: "Create a simple HTML page using PHP to display a welcome message and the current date and time.",
-            analogy: "Sadharana HTML tags-inte nadukku <?php ... ?> ittu PHP-yude built-in date() function call cheythal innathe date-um time-um print aakum!",
+            analogy: "Sadharana HTML tags-inte nadukku PHP open tag ittu PHP-yude built-in date function call cheythal innathe date-um time-um print aakum!",
             examAnswer: "Write an HTML document with embedded PHP using echo and the date() function:\nOutput: Welcome to My Website — Hello, visitor! Today is Saturday, 02 August 2025 and the current time is 08:05 AM.",
             code: "<!DOCTYPE html>\n<html>\n<head><title>PHP Date Example</title></head>\n<body>\n  <h1>Welcome to My Website</h1>\n  <p>\n  <?php\n    echo \"Hello, visitor! Today is \" . date(\"l, d F Y\") . \" and the current time is \" . date(\"h:i A\");\n  ?>\n  </p>\n</body>\n</html>"
           },
@@ -1227,7 +1971,7 @@
             type: "3mark",
             marks: "3 Marks Short",
             question: "Demonstrate how to create a database and a table in MySQL.",
-            analogy: "Aadyam oru almirah undakkuka (CREATE DATABASE school;), pinne athinte ullil columns ulla oru drawer undakkuka (CREATE TABLE students).",
+            analogy: "Aadyam oru almirah undakkuka CREATE DATABASE school, pinne athinte ullil columns ulla oru drawer undakkuka CREATE TABLE students.",
             examAnswer: "1. Creating a database: CREATE DATABASE school;\n2. Creating a table: CREATE TABLE students (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(100), dob DATE, marks FLOAT, email VARCHAR(100));",
             code: "CREATE DATABASE school;\nUSE school;\nCREATE TABLE students (\n  id INT AUTO_INCREMENT PRIMARY KEY,\n  name VARCHAR(100),\n  dob DATE,\n  marks FLOAT,\n  email VARCHAR(100)\n);"
           },
@@ -1236,7 +1980,7 @@
             type: "3mark",
             marks: "3 Marks Short",
             question: "Why does XHTML throw an error when processing <br> instead of <br />?",
-            analogy: "HTML oru cool teacher pole <br> kandaal adjust cheyyum. Pakshe XHTML strict XML rules follow cheyyunnathukondu ella tags-um close cheyyanam—athayathu <br /> thanne venam!",
+            analogy: "HTML oru cool teacher pole br kandaal adjust cheyyum. Pakshe XHTML strict XML rules follow cheyyunnathukondu ella tags-um close cheyyanam, athayathu self-closing slash venam!",
             examAnswer: "• Standard HTML uses flexible, forgiving syntax rules where browsers auto-correct unclosed standalone tags like <br>.\n• XHTML is strict and XML-based, requiring all elements to be explicitly closed.\n• A self-closing format like <br /> is mandatory; omitting the closing slash violates XML syntax rules and causes a parsing error.",
             code: ""
           },
@@ -1245,7 +1989,7 @@
             type: "3mark",
             marks: "3 Marks Short",
             question: "A company wants to create a webpage with strict coding rules. Which is better, HTML or XHTML? Give three reasons.",
-            analogy: "XHTML select cheyyuka! Moonnu karanangal: 1. Strict XML syntax, 2. Ella tags-um close cheyyanam (<br />), 3. Ellaam lowercase-il ezhuthanam.",
+            analogy: "XHTML select cheyyuka! Moonnu karanangal: 1. Strict XML syntax, 2. Ella tags-um close cheyyanam, 3. Ellaam lowercase-il ezhuthanam.",
             examAnswer: "XHTML is better because it follows strict coding rules and ensures well-structured web pages:\n1. Strict Syntax: XHTML follows strict XML-based syntax rules, whereas HTML is flexible.\n2. Tag Closing: All tags must be properly closed (e.g., <br />), while HTML allows unclosed tags.\n3. Case Sensitivity: XHTML requires all tags and attributes in lowercase, whereas HTML is not case-sensitive.",
             code: ""
           },
@@ -1254,7 +1998,7 @@
             type: "3mark",
             marks: "3 Marks Short",
             question: "A developer wants to add PHP code inside an HTML page. How should the PHP code be written?",
-            analogy: "PHP code eppozhum <?php ... ?> tags-inte ullil ezhuthanam, pinne file '.php' extension-il save cheyyanam.",
+            analogy: "PHP code eppozhum PHP tags-inte ullil ezhuthanam, pinne file .php extension-il save cheyyanam.",
             examAnswer: "• Enclose the PHP code within standard PHP tags: <?php // PHP code ?>.\n• Save the file with a .php extension (e.g., index.php) so the web server processes the PHP code.",
             code: "<?php\n  // PHP code goes here\n?>"
           },
@@ -1263,7 +2007,7 @@
             type: "3mark",
             marks: "3 Marks Short",
             question: "How would you display the value of a PHP variable without using the echo statement? Give an example.",
-            analogy: "'echo' type cheyyathe variable kanikkan short echo tag <?= $name ?> upayogichal mathi!",
+            analogy: "echo type cheyyathe variable kanikkan short echo tag upayogichal mathi!",
             examAnswer: "A programmer can use the PHP short echo tag (<?= ?>) to display the value of a variable. It is shorthand for the echo statement and makes code shorter and easier to read.",
             code: "<?php $name = \"John\"; ?>\n<p>Welcome, <?= $name ?></p>"
           },
@@ -1272,7 +2016,7 @@
             type: "3mark",
             marks: "3 Marks Short",
             question: "How can PHP be embedded inside an HTML attribute to display the stored username in a text field? Give an example.",
-            analogy: "HTML input box-inte value=\"...\" attribute-inte ullil <?php echo $username; ?> ittal, box-il 'Alice' enna peru already type cheythu varum!",
+            analogy: "HTML input box-inte value attribute-inte ullil PHP echo username ittal, box-il Alice enna peru already type cheythu varum!",
             examAnswer: "PHP can be embedded inside an HTML attribute by placing the PHP code within the value attribute of the input field using echo. Output: A text field displayed with Alice already filled in.",
             code: "<?php $username = \"Alice\"; ?>\n<input type=\"text\" value=\"<?php echo $username; ?>\">"
           },
@@ -1281,7 +2025,7 @@
             type: "3mark",
             marks: "3 Marks Short",
             question: "Write a set of SQL queries that a database administrator can use to verify and optimize an InnoDB table.",
-            analogy: "Randu easy SQL queries: CHECK TABLE (table shariyano ennu nokkan) pinne OPTIMIZE TABLE (table fast aakan).",
+            analogy: "Randu easy SQL queries: CHECK TABLE table shariyano ennu nokkan, pinne OPTIMIZE TABLE table fast aakan.",
             examAnswer: "The following SQL commands are used for an InnoDB table:\n• CHECK TABLE tablename; → Checks the integrity of the table.\n• OPTIMIZE TABLE tablename; → Optimizes the table to improve storage and performance.",
             code: "CHECK TABLE tablename;\nOPTIMIZE TABLE tablename;"
           },
@@ -1290,7 +2034,7 @@
             type: "3mark",
             marks: "3 Marks Short",
             question: "Write a command/query to repair a corrupted MyISAM table after a system crash. Explain its purpose.",
-            analogy: "System crash-inu shesham MyISAM table repair cheyyan 'myisamchk -r tablename.MYI' run cheyyuka.",
+            analogy: "System crash-inu shesham MyISAM table repair cheyyan myisamchk -r tablename.MYI run cheyyuka.",
             examAnswer: "Command: myisamchk -r tablename.MYI\n• The -r option repairs a corrupted MyISAM table.\n• It restores the table so that it can be accessed and used again.",
             code: "myisamchk -r tablename.MYI"
           },
@@ -1299,18 +2043,16 @@
             type: "3mark",
             marks: "3 Marks Short",
             question: "A database administrator wants to create a MySQL user named john for local access. Which SQL command should be used?",
-            analogy: "Local computer-il ninnum mathram login cheyyan 'john'@'localhost' ennu ezhuthi CREATE USER command use cheyyuka.",
+            analogy: "Local computer-il ninnum mathram login cheyyan john at localhost ennu ezhuthi CREATE USER command use cheyyuka.",
             examAnswer: "CREATE USER 'john'@'localhost' IDENTIFIED BY 'john123';\n• 'john' is the username.\n• 'localhost' allows the user to connect only from the local machine.\n• 'john123' is the password used to authenticate the user.",
             code: "CREATE USER 'john'@'localhost' IDENTIFIED BY 'john123';"
           },
-
-          // 5-MARK LONG ANSWERS (Q31 - Q40)
           {
             num: "Q31",
             type: "5mark",
             marks: "5 Marks Long",
             question: "What is meant by HTML and XHTML? Explain the differences between HTML and XHTML.",
-            analogy: "HTML flexible aanu, tags close cheythillengilum kuzhappamilla. XHTML strict XML rules follow cheyyunnu—ella tags-um lowercase-ilum, closed-ilum (<br />), attributes quotes-ilum venam.",
+            analogy: "HTML flexible aanu, tags close cheythillengilum kuzhappamilla. XHTML strict XML rules follow cheyyunnu, ella tags-um lowercase-ilum, closed-ilum, attributes quotes-ilum venam.",
             examAnswer: "HTML (HyperText Markup Language) creates and structures web pages. XHTML (Extensible HyperText Markup Language) is a stricter version following XML rules.\nDifferences:\n• Rules: HTML is flexible; XHTML follows strict rules.\n• Closing Tags: Tags may not always be closed in HTML; every tag must be closed in XHTML.\n• Case Sensitivity: HTML is not case-sensitive; XHTML tags/attributes must be lowercase.\n• Quotes: Attribute values may omit quotes in HTML; must always be quoted in XHTML.\n• Example: <br> in HTML vs <br /> in XHTML.",
             code: ""
           },
@@ -1328,7 +2070,7 @@
             type: "5mark",
             marks: "5 Marks Long",
             question: "Explain in your own words the PHP and web server architecture model.",
-            analogy: "Ee 4 steps chain pole alochikkuka: Browser Apache-yodu chodikkunnu -> Apache PHP-kku kodukkunnu -> PHP MySQL-il ninnum data edukkunnu -> HTML aakki thirichu browser-il kanikkunnu!",
+            analogy: "Ee 4 steps chain pole alochikkuka: Browser Apache-yodu chodikkunnu, Apache PHP-kku kodukkunnu, PHP MySQL-il ninnum data edukkunnu, HTML aakki thirichu browser-il kanikkunnu!",
             examAnswer: "The PHP web server architecture follows the client-server model:\n• The client (web browser) sends a request for a web page to the Apache web server.\n• Apache forwards the request to the PHP program for processing.\n• PHP processes the request and can access required data from the MySQL database.\n• PHP converts the processed data into HTML and sends it back through Apache to the client's web browser.",
             code: "[Client Browser] <--> [Apache Web Server] <--> [PHP Processing] <--> [MySQL Database]"
           },
@@ -1337,7 +2079,7 @@
             type: "5mark",
             marks: "5 Marks Long",
             question: "Explain the CGI model in your own words.",
-            analogy: "Browser request ayakkumpol, Web Server oru CGI script (Python/Perl/C) run cheyyunnu. CGI script Content-Type header + blank line + result output browser-inu ayakkunnu.",
+            analogy: "Browser request ayakkumpol, Web Server oru CGI script run cheyyunnu. CGI script Content-Type header plus blank line plus result output browser-inu ayakkunnu.",
             examAnswer: "• CGI (Common Gateway Interface) is a standard method for communication between a client (web browser) and a web server to create dynamic web pages.\n• A CGI script can be written in languages like Perl, C, or Python.\n• When requested, the web server executes the CGI program on the server.\n• The CGI program generates output containing a header (e.g., Content-Type: text/html), a blank line, and the content, which the browser displays.",
             code: "[Browser] -> Request -> [Web Server] -> [CGI Program] -> Output -> [Browser Shows Result]"
           },
@@ -1346,7 +2088,7 @@
             type: "5mark",
             marks: "5 Marks Long",
             question: "Explain the process of creating a user in MySQL by assigning them specific privileges. Also explain the importance of FLUSH PRIVILEGES.",
-            analogy: "3 steps: 1. CREATE USER vechu user undakkuka, 2. GRANT vechu SELECT, INSERT permissions kodukkuka, 3. FLUSH PRIVILEGES; adichu server restart cheyyathe udane apply cheyyuka!",
+            analogy: "3 steps: 1. CREATE USER vechu user undakkuka, 2. GRANT vechu SELECT, INSERT permissions kodukkuka, 3. FLUSH PRIVILEGES adichu server restart cheyyathe udane apply cheyyuka!",
             examAnswer: "1. Create User: CREATE USER 'john'@'localhost' IDENTIFIED BY 'john123';\n2. Assign Privileges: GRANT SELECT, INSERT ON school.* TO 'john'@'localhost'; (allows john to read and insert data in school database).\n3. Reload Privileges: FLUSH PRIVILEGES; reloads the grant tables so changes take effect immediately without restarting the MySQL server, especially when privilege tables are modified directly.",
             code: "CREATE USER 'john'@'localhost' IDENTIFIED BY 'john123';\nGRANT SELECT, INSERT ON school.* TO 'john'@'localhost';\nFLUSH PRIVILEGES;"
           },
@@ -1355,7 +2097,7 @@
             type: "5mark",
             marks: "5 Marks Long",
             question: "Demonstrate how to import a file using phpMyAdmin.",
-            analogy: "Database-ilekku file upload cheyyan: Database select cheyyuka -> Import tab click cheyyuka -> Choose File (.sql or .csv) -> Import button click cheyyuka!",
+            analogy: "Database-ilekku file upload cheyyan: Database select cheyyuka, Import tab click cheyyuka, Choose File .sql or .csv, Import button click cheyyuka!",
             examAnswer: "1. Open phpMyAdmin in a web browser and select the required database from the left panel.\n2. Click the Import tab at the top of the page.\n3. Click Choose File and select the file from the computer.\n4. Select the appropriate file format (e.g., SQL for .sql or CSV for .csv; Excel files should first be saved as .csv).\n5. Click the Import button. phpMyAdmin uploads and imports the data and shows a success message.",
             code: ""
           },
@@ -1364,7 +2106,7 @@
             type: "5mark",
             marks: "5 Marks Long",
             question: "Demonstrate how to export a file using phpMyAdmin.",
-            analogy: "Database backup download cheyyan: Database select cheyyuka -> Export tab click cheyyuka -> Quick or Custom -> SQL or CSV -> Export button click cheyyuka!",
+            analogy: "Database backup download cheyyan: Database select cheyyuka, Export tab click cheyyuka, Quick or Custom, SQL or CSV, Export button click cheyyuka!",
             examAnswer: "1. Open phpMyAdmin and select the required database or table from the left panel.\n2. Click the Export tab at the top of the page.\n3. Select the export method: Quick (simple export) or Custom (select specific tables and settings).\n4. Select the required file format: SQL (for backup/transfer) or CSV (for spreadsheets).\n5. Click the Export button to download the file to your computer.",
             code: ""
           },
@@ -1373,7 +2115,7 @@
             type: "5mark",
             marks: "5 Marks Long",
             question: "Demonstrate how to create a database in phpMyAdmin.",
-            analogy: "phpMyAdmin thurannu left panel-il 'New' click cheyyuka -> Database name type cheyyuka -> 'Create' button click cheyyuka!",
+            analogy: "phpMyAdmin thurannu left panel-il New click cheyyuka, Database name type cheyyuka, Create button click cheyyuka!",
             examAnswer: "1. Open phpMyAdmin in your web browser (e.g., http://localhost/phpmyadmin).\n2. In the left panel, click on 'New' to start creating a new database.\n3. Enter your desired database name in the text box and choose a collation (default utf8mb4_general_ci).\n4. Click the 'Create' button. The new database appears in the left panel.",
             code: ""
           },
@@ -1382,7 +2124,7 @@
             type: "5mark",
             marks: "5 Marks Long",
             question: "Demonstrate how to create a table in phpMyAdmin.",
-            analogy: "Database click cheyyuka -> Table name-um number of columns-um koduthu Go click cheyyuka -> Column names, INT/VARCHAR, Primary Key set cheythu Save click cheyyuka!",
+            analogy: "Database click cheyyuka, Table name-um number of columns-um koduthu Go click cheyyuka, Column names, INT/VARCHAR, Primary Key set cheythu Save click cheyyuka!",
             examAnswer: "1. Open phpMyAdmin and select the required database from the left panel.\n2. Enter the table name and specify the number of columns, then click Go.\n3. Enter details for each column (column name, data type, and length).\n4. Set required options such as Primary Key, Auto Increment, and NULL/NOT NULL.\n5. Click the Save button to create the table.",
             code: ""
           },
@@ -1391,7 +2133,7 @@
             type: "5mark",
             marks: "5 Marks Long",
             question: "Explain the purpose of the following SQL data types with one suitable example for each: INT, VARCHAR, TEXT, DATE, BOOLEAN, TIME, DATETIME, DECIMAL.",
-            analogy: "Oro data-kkum pattiya box aanu data types: INT (whole numbers), VARCHAR (short text), TEXT (long paragraph), DATE/TIME (date & clock), BOOLEAN (True/False), DECIMAL (exact salary/money).",
+            analogy: "Oro data-kkum pattiya box aanu data types: INT whole numbers, VARCHAR short text, TEXT long paragraph, DATE and TIME clock, BOOLEAN True or False, DECIMAL exact salary.",
             examAnswer: "• INT: Stores whole numbers (e.g., age INT)\n• VARCHAR: Stores variable-length text (e.g., name VARCHAR(50))\n• TEXT: Stores large amounts of text (e.g., description TEXT)\n• DATE: Stores date values (e.g., dob DATE)\n• BOOLEAN: Stores TRUE or FALSE values (e.g., is_active BOOLEAN)\n• TIME: Stores time values (e.g., start_time TIME)\n• DATETIME: Stores date and time together (e.g., created_at DATETIME)\n• DECIMAL: Stores exact decimal numbers (e.g., salary DECIMAL(10,2))",
             code: ""
           }
@@ -1402,16 +2144,14 @@
         id: 4,
         shortTitle: "Module 4",
         title: "Module 4: PHP Config, Security & Arrays",
-        subtitle: "php.ini Settings, Security Guards, Strings, Arrays & Control Flow",
-        description: "PHP-yude main control room aaya php.ini, security shields, pinne arrays & loops ellam nammukku Manglish-il super easy aayi padikkam!",
+        description: "PHP-yude main control room aaya php.ini, security shields, pinne arrays and loops ellam nammukku Manglish-il super easy aayi padikkam!",
         questions: [
-          // 1-MARK OBJECTIVE (Q1 - Q20)
           {
             num: "Q1",
             type: "1mark",
             marks: "1 Mark MCQ",
             question: "What approach would you use to confirm that PHP is running correctly after installation?",
-            analogy: "Browser-il phpinfo() test page run cheythal PHP-yude full details screen-il varum—athu PHP shariyayi work cheyyunnu ennu urappikkum!",
+            analogy: "Browser-il phpinfo test page run cheythal PHP-yude full details screen-il varum, athu PHP shariyayi work cheyyunnu ennu urappikkum!",
             examAnswer: "Answer: c) Run a phpinfo() test page in the browser",
             code: ""
           },
@@ -1420,7 +2160,7 @@
             type: "1mark",
             marks: "1 Mark MCQ",
             question: "What changes would you make to php.ini if you want to increase the maximum upload size of a file?",
-            analogy: "Upload file size koottan php.ini-yil 'upload_max_filesize' parameter maattuka!",
+            analogy: "Upload file size koottan php.ini-yil upload_max_filesize parameter maattuka!",
             examAnswer: "Answer: b) Modify upload_max_filesize parameter",
             code: ""
           },
@@ -1429,7 +2169,7 @@
             type: "1mark",
             marks: "1 Mark MCQ",
             question: "Predict what would happen if you set register_globals = On in php.ini.",
-            analogy: "register_globals = On ittal URL-il ninnum variables automatic aayi kittum, pakshe hackers-inu easy aayi attack cheyyan pattum—security kurayum!",
+            analogy: "register_globals On ittal URL-il ninnum variables automatic aayi kittum, pakshe hackers-inu easy aayi attack cheyyan pattum, security kurayum!",
             examAnswer: "Answer: b) It will make variables from request automatically available, but reduce security.",
             code: ""
           },
@@ -1447,7 +2187,7 @@
             type: "1mark",
             marks: "1 Mark MCQ",
             question: "What would be the output for: define(\"CITY\", \"Mangalore\"); echo CITY; ?",
-            analogy: "define() vechu CITY enna constant-inu 'Mangalore' ennu peru koduthu. Echo CITY adichal 'Mangalore' print aakum!",
+            analogy: "define vechu CITY enna constant-inu Mangalore ennu peru koduthu. Echo CITY adichal Mangalore print aakum!",
             examAnswer: "Answer: b) Mangalore",
             code: ""
           },
@@ -1465,7 +2205,7 @@
             type: "1mark",
             marks: "1 Mark MCQ",
             question: "What changes would you make to php.ini to limit the maximum amount of memory a PHP script can allocate?",
-            analogy: "Oru PHP script ethra RAM memory use cheyyam ennu limit cheyyan 'memory_limit' upayogikkunnu.",
+            analogy: "Oru PHP script ethra RAM memory use cheyyam ennu limit cheyyan memory_limit upayogikkunnu.",
             examAnswer: "Answer: b) memory_limit",
             code: ""
           },
@@ -1474,7 +2214,7 @@
             type: "1mark",
             marks: "1 Mark MCQ",
             question: "How would you use php.ini to make PHP operate in a specific timezone?",
-            analogy: "Nammude nattile clock time PHP-kku manassilaavan 'date.timezone' set cheyyuka!",
+            analogy: "Nammude nattile clock time PHP-kku manassilaavan date.timezone set cheyyuka!",
             examAnswer: "Answer: a) date.timezone",
             code: ""
           },
@@ -1483,7 +2223,7 @@
             type: "1mark",
             marks: "1 Mark MCQ",
             question: "Which directive in the php.ini file is used to disable the PHP scripting engine?",
-            analogy: "PHP engine off cheyyan ulla main switch aanu 'engine' directive.",
+            analogy: "PHP engine off cheyyan ulla main switch aanu engine directive.",
             examAnswer: "Answer: b) engine",
             code: ""
           },
@@ -1492,7 +2232,7 @@
             type: "1mark",
             marks: "1 Mark MCQ",
             question: "Which tag style would you avoid using in your PHP code, since it is deprecated and generally turned off?",
-            analogy: "Pazhaya ASP-style tags (<% %>) ippol deprecated aanu, athukondu PHP-yil avoid cheyyanam!",
+            analogy: "Pazhaya ASP-style tags ippol deprecated aanu, athukondu PHP-yil avoid cheyyanam!",
             examAnswer: "Answer: c) <% %> (ASP-style tags)",
             code: ""
           },
@@ -1501,7 +2241,7 @@
             type: "1mark",
             marks: "1 Mark MCQ",
             question: "A PHP script crashes due to deeply nested input arrays. Which configuration change resolves this?",
-            analogy: "Array-ude ullil kure nested layers varumpol crash aakathe irikkan 'max_input_nesting_level' koottuka.",
+            analogy: "Array-ude ullil kure nested layers varumpol crash aakathe irikkan max_input_nesting_level koottuka.",
             examAnswer: "Answer: b) Increase max_input_nesting_level",
             code: ""
           },
@@ -1510,7 +2250,7 @@
             type: "1mark",
             marks: "1 Mark MCQ",
             question: "A PHP script is flooded with an excessive number of GET/POST/COOKIE input variables. Which configuration change resolves this?",
-            analogy: "Kure input variables orumichu varumpol handle cheyyan 'max_input_vars' increase cheyyuka.",
+            analogy: "Kure input variables orumichu varumpol handle cheyyan max_input_vars increase cheyyuka.",
             examAnswer: "Answer: a) Increase max_input_vars",
             code: ""
           },
@@ -1519,7 +2259,7 @@
             type: "1mark",
             marks: "1 Mark MCQ",
             question: "A PHP script is taking too long to read incoming form data. Which configuration change resolves this?",
-            analogy: "Incoming form data vaayikkan kooduthal samayam kodukkan 'max_input_time' koottuka.",
+            analogy: "Incoming form data vaayikkan kooduthal samayam kodukkan max_input_time koottuka.",
             examAnswer: "Answer: b) Increase max_input_time",
             code: ""
           },
@@ -1528,7 +2268,7 @@
             type: "1mark",
             marks: "1 Mark MCQ",
             question: "A PHP script needs to be prevented from calling risky functions like exec(), shell_exec(), and system(). Which configuration change achieves this?",
-            analogy: "Dangerous functions block cheyyan php.ini-yil 'disable_functions' list-il avaye add cheyyuka.",
+            analogy: "Dangerous functions block cheyyan php.ini-yil disable_functions list-il avaye add cheyyuka.",
             examAnswer: "Answer: b) Configure disable_functions",
             code: ""
           },
@@ -1537,7 +2277,7 @@
             type: "1mark",
             marks: "1 Mark MCQ",
             question: "A PHP script needs to open a file from a remote URL instead of locally. Which configuration change allows this?",
-            analogy: "Remote website URL-il ninnum file open cheyyan 'allow_url_fopen' enable cheyyanam.",
+            analogy: "Remote website URL-il ninnum file open cheyyan allow_url_fopen enable cheyyanam.",
             examAnswer: "Answer: a) Enable allow_url_fopen",
             code: ""
           },
@@ -1546,7 +2286,7 @@
             type: "1mark",
             marks: "1 Mark MCQ",
             question: "A PHP script must be prevented from including or requiring files from remote URLs. Which configuration change achieves this?",
-            analogy: "Remote URL-il ninnum malicious code include cheyyunnathu thadayan 'allow_url_include' disable cheyyuka.",
+            analogy: "Remote URL-il ninnum malicious code include cheyyunnathu thadayan allow_url_include disable cheyyuka.",
             examAnswer: "Answer: b) Disable allow_url_include",
             code: ""
           },
@@ -1555,7 +2295,7 @@
             type: "1mark",
             marks: "1 Mark MCQ",
             question: "A PHP script must be restricted to accessing files only within specified directories. Which configuration change achieves this?",
-            analogy: "PHP-ye oru particular folder-inte ullil mathram restrict cheythu nirthan 'open_basedir' configure cheyyuka.",
+            analogy: "PHP-ye oru particular folder-inte ullil mathram restrict cheythu nirthan open_basedir configure cheyyuka.",
             examAnswer: "Answer: a) Configure open_basedir",
             code: ""
           },
@@ -1564,7 +2304,7 @@
             type: "1mark",
             marks: "1 Mark MCQ",
             question: "PHP cannot locate its extension modules (.so or .dll files) at startup. Which configuration change resolves this?",
-            analogy: "Extension modules evide aanennu PHP-kku kaanichu kodukkan 'extension_dir' set cheyyuka.",
+            analogy: "Extension modules evide aanennu PHP-kku kaanichu kodukkan extension_dir set cheyyuka.",
             examAnswer: "Answer: b) Configure extension_dir",
             code: ""
           },
@@ -1573,7 +2313,7 @@
             type: "1mark",
             marks: "1 Mark MCQ",
             question: "A PHP script contains two variables named $Name and $name. What happens when these variables are used?",
-            analogy: "PHP variable names case-sensitive aanu! Capital N ulla $Name-um small n ulla $name-um randu different boxes aanu.",
+            analogy: "PHP variable names case-sensitive aanu! Capital N ulla Name-um small n ulla name-um randu different boxes aanu.",
             examAnswer: "Answer: a) They are treated as different variables because variable names are case-sensitive",
             code: ""
           },
@@ -1582,18 +2322,16 @@
             type: "1mark",
             marks: "1 Mark MCQ",
             question: "A student needs to identify which of the following is NOT a PHP data type. Which option is correct?",
-            analogy: "PHP-yil Integer, Boolean, Resource, String okke undu—pakshe 'Character' enna data type illa!",
+            analogy: "PHP-yil Integer, Boolean, Resource, String okke undu, pakshe Character enna data type illa!",
             examAnswer: "Answer: b) Character",
             code: ""
           },
-
-          // 3-MARK SHORT ANSWERS (Q21 - Q30 -> labeled Short 1-10)
           {
             num: "Q21 (Short 1)",
             type: "3mark",
             marks: "3 Marks Short",
             question: "How would you check if PHP is properly installed on your system?",
-            analogy: "Oru cheriya file-il <?php phpinfo(); ?> ezhuthi htdocs/www folder-il save cheyyuka, ennit browser-il http://localhost/info.php open cheythal PHP version-um settings-um kaanam!",
+            analogy: "Oru cheriya file-il phpinfo ezhuthi htdocs or www folder-il save cheyyuka, ennit browser-il localhost/info.php open cheythal PHP version-um settings-um kaanam!",
             examAnswer: "1. Create info.php with <?php phpinfo(); ?> in the server's root directory (e.g., htdocs or www).\n2. Open http://localhost/info.php in a browser.\n3. If PHP is installed properly, a PHP Information page shows version, configuration, and extensions. If it downloads instead, PHP is not integrated with the web server.",
             code: "<?php\n  phpinfo();\n?>"
           },
@@ -1602,7 +2340,7 @@
             type: "3mark",
             marks: "3 Marks Short",
             question: "What security risk might occur if register_globals is enabled in PHP?",
-            analogy: "register_globals = On ittal, oru hacker URL-il '?is_admin=1' ennu type cheythal thanne admin aayi maarum! Athukondu eppozhum register_globals = Off vekkanam.",
+            analogy: "register_globals On ittal, oru hacker URL-il is_admin equals 1 ennu type cheythal thanne admin aayi maarum! Athukondu eppozhum register_globals Off vekkanam.",
             examAnswer: "• When register_globals = On in php.ini, GET/POST/COOKIE inputs automatically become global variables.\n• An attacker can pass ?is_admin=1 in the URL to overwrite $is_admin and gain unauthorized admin access (privilege escalation and data tampering).\n• Best practice: Always set register_globals = Off.",
             code: "// Risky if register_globals = On:\nif ($is_admin) { echo \"Welcome, Admin!\"; }"
           },
@@ -1611,7 +2349,7 @@
             type: "3mark",
             marks: "3 Marks Short",
             question: "What approach would you use for secure form handling in PHP?",
-            analogy: "Form data eppozhum $_POST vazhi edukkuka, pinne XSS attack thadayan htmlspecialchars() vechu clean cheyyuka!",
+            analogy: "Form data eppozhum POST array vazhi edukkuka, pinne XSS attack thadayan htmlspecialchars vechu clean cheyyuka!",
             examAnswer: "• Use the $_POST array to retrieve form input (prevents URL tampering).\n• Sanitize user input using htmlspecialchars() to neutralize HTML/JS tags and prevent XSS (Cross-Site Scripting) attacks.",
             code: "$name = htmlspecialchars($_POST['name']);\necho \"Hello, \" . $name;"
           },
@@ -1620,7 +2358,7 @@
             type: "3mark",
             marks: "3 Marks Short",
             question: "Demonstrate how to create and access a multidimensional array in PHP.",
-            analogy: "Class attendance register pole alochikkuka: aadyathe index [0] student row select cheyyunnu, randamathe key [\"Name\"] column select cheyyunnu!",
+            analogy: "Class attendance register pole alochikkuka: aadyathe index zero student row select cheyyunnu, randamathe key Name column select cheyyunnu!",
             examAnswer: "A multidimensional array stores arrays inside an array. Use the first index to select the row and the key to select the column.",
             code: "<?php\n$students = [\n  [\"Name\" => \"Ravi\", \"Marks\" => 85, \"Grade\" => \"A\"],\n  [\"Name\" => \"Meena\", \"Marks\" => 92, \"Grade\" => \"A+\"]\n];\necho $students[0][\"Name\"];  // Output: Ravi\necho $students[1][\"Marks\"]; // Output: 92\n?>"
           },
@@ -1629,7 +2367,7 @@
             type: "3mark",
             marks: "3 Marks Short",
             question: "How would you plan for improving error handling in a PHP application?",
-            analogy: "App develop cheyyumpol display_errors = On vekkuka; live website aakumpol display_errors = Off aakki log_errors = On iduka, pinne try-catch block upayogikkuka!",
+            analogy: "App develop cheyyumpol display_errors On vekkuka; live website aakumpol display_errors Off aakki log_errors On iduka, pinne try-catch block upayogikkuka!",
             examAnswer: "1. Configure php.ini properly: In development set display_errors = On; in production set display_errors = Off and log_errors = On.\n2. Use try...catch blocks to catch database or runtime exceptions gracefully.\n3. Use a custom error handler via set_error_handler() for better control.",
             code: "try {\n  $db = new PDO(\"mysql:host=localhost;dbname=test\", \"root\", \"\");\n} catch (PDOException $e) {\n  error_log(\"DB Error: \" . $e->getMessage());\n  echo \"Something went wrong!\";\n}"
           },
@@ -1638,7 +2376,7 @@
             type: "3mark",
             marks: "3 Marks Short",
             question: "How would you improve the performance in PHP when working with large strings?",
-            analogy: "Moonnu speed tips: variables illengil single quotes ' ' use cheyyuka, regex-inu pakaram str_replace() use cheyyuka, loop-il koottunnathinu pakaram implode() use cheyyuka!",
+            analogy: "Moonnu speed tips: variables illengil single quotes use cheyyuka, regex-inu pakaram str_replace use cheyyuka, loop-il koottunnathinu pakaram implode use cheyyuka!",
             examAnswer: "• Use single quotes (' ') instead of double quotes (\" \") when no variable interpolation is needed.\n• Use built-in string functions like str_replace(), strpos(), and substr() instead of slower regular expressions.\n• Avoid repeated concatenation in loops—use implode() to join array strings.",
             code: "$array = [\"PHP\", \"is\", \"fast\"];\necho implode(\" \", $array);"
           },
@@ -1647,7 +2385,7 @@
             type: "3mark",
             marks: "3 Marks Short",
             question: "How can you design a PHP script to input any two strings and concatenate them?",
-            analogy: "PHP-yil randu strings ottikkan ulla gum stick aanu dot operator (.)! $string1 . $string2 ezhuthiyal randum join aakum.",
+            analogy: "PHP-yil randu strings ottikkan ulla gum stick aanu dot operator! string1 dot string2 ezhuthiyal randum join aakum.",
             examAnswer: "Read the two strings from $_POST and join them using the dot (.) concatenation operator.",
             code: "<?php\nif (isset($_POST['submit'])) {\n  $string1 = $_POST['string1'];\n  $string2 = $_POST['string2'];\n  $result = $string1 . $string2;\n  echo \"Concatenated String: \" . $result;\n}\n?>"
           },
@@ -1656,7 +2394,7 @@
             type: "3mark",
             marks: "3 Marks Short",
             question: "What examples can you find of common PHP security risks?",
-            analogy: "PHP-yile main villains ivayanu: SQL/Code Injection, XSS, File Inclusion, Session Hijacking, CSRF, Information Disclosure, pinne Insecure File Uploads.",
+            analogy: "PHP-yile main villains ivayanu: SQL and Code Injection, XSS, File Inclusion, Session Hijacking, CSRF, Information Disclosure, pinne Insecure File Uploads.",
             examAnswer: "Common PHP security risks include:\n• Code Injection (SQL injection, command injection, XSS)\n• File Inclusion Vulnerabilities (malicious include/require)\n• Session Hijacking (stealing session IDs)\n• Cross-Site Request Forgery (CSRF)\n• Information Disclosure (leaking paths via error messages)\n• Remote File Execution & Insecure File Uploads",
             code: ""
           },
@@ -1665,7 +2403,7 @@
             type: "3mark",
             marks: "3 Marks Short",
             question: "What approach would you use to secure a PHP application against common vulnerabilities?",
-            analogy: "Security-kku vendi input sanitize cheyyuka, prepared statements use cheyyuka, exec() poleyulla risky functions disable cheyyuka, HTTPS-um HTTP-only cookies-um use cheyyuka!",
+            analogy: "Security-kku vendi input sanitize cheyyuka, prepared statements use cheyyuka, exec poleyulla risky functions disable cheyyuka, HTTPS-um HTTP-only cookies-um use cheyyuka!",
             examAnswer: "• Input Validation & Sanitization (filter_input(), prepared statements with PDO/MySQLi).\n• Disable Dangerous Functions (exec(), shell_exec(), system()).\n• Use HTTPS (SSL/TLS) and Secure HTTP-only session cookies.\n• Set display_errors = Off in production.\n• Restrict file uploads, keep PHP updated, and disable allow_url_include.",
             code: ""
           },
@@ -1674,18 +2412,16 @@
             type: "3mark",
             marks: "3 Marks Short",
             question: "What examples can you find to show the difference between single-quoted and double-quoted strings in PHP?",
-            analogy: "Single quotes ' ' ullathu ullathupole '$name' ennu print cheyyum. Double quotes \" \" smart aanu—$name-inte ullile 'Abhishek' enna value eduthu print cheyyum!",
+            analogy: "Single quotes ullathu ullathupole dollar name ennu print cheyyum. Double quotes smart aanu, name-inte ullile Abhishek enna value eduthu print cheyyum!",
             examAnswer: "• Single-quoted strings do not parse variables or special escape characters.\n• Double-quoted strings parse variables and escape sequences like \\n and \\t.",
             code: "$name = \"Abhishek\";\necho 'Hello $name'; // Outputs: Hello $name\necho \"Hello $name\"; // Outputs: Hello Abhishek"
           },
-
-          // 5-MARK LONG ANSWERS (Q31 - Q40 -> labeled Long 1-10)
           {
             num: "Q31 (Long 1)",
             type: "5mark",
             marks: "5 Marks Long",
             question: "What examples can you find to show the difference between declaring a variable and using it without declaration in PHP?",
-            analogy: "Value assign cheythu declare cheythal ($name = 'Mahesh') error onnum illathe print aakum. Declare cheyyathe $user use cheythal PHP 'Undefined variable' notice kaanikkum!",
+            analogy: "Value assign cheythu declare cheythal error onnum illathe print aakum. Declare cheyyathe user variable use cheythal PHP Undefined variable notice kaanikkum!",
             examAnswer: "1. Declaring a Variable Before Using: Assigning a value first works cleanly with zero errors ($name = \"Mahesh\"; echo \"Hello, $name!\"; -> Output: Hello, Mahesh!).\n2. Using a Variable Without Declaration: Using an unassigned variable triggers a PHP Notice/Warning ('Undefined variable: user') and produces incomplete output.",
             code: "// Declared:\n$name = \"Mahesh\";\necho \"Hello, $name!\"; // Hello, Mahesh!\n\n// Undeclared:\necho \"Hello, $user!\"; // Notice: Undefined variable"
           },
@@ -1694,7 +2430,7 @@
             type: "5mark",
             marks: "5 Marks Long",
             question: "How can you design a PHP script to demonstrate different string operations?",
-            analogy: "7 string functions ormathil vekkuka: strlen (neelam), trim (extra space maattan), strtoupper/strtolower, str_replace (word maattan), substr (slice cheyyan), strpos (position kandupidikkan).",
+            analogy: "7 string functions ormathil vekkuka: strlen neelam, trim extra space maattan, strtoupper and strtolower, str_replace word maattan, substr slice cheyyan, strpos position kandupidikkan.",
             examAnswer: "Key PHP string functions demonstrated on $text = \" PHP Programming \":\n• strlen($text): Returns string length.\n• trim($text): Removes whitespace from both ends.\n• strtoupper($text) / strtolower($text): Converts to uppercase/lowercase.\n• str_replace(\"PHP\", \"Web\", $text): Replaces substring.\n• substr($text, 0, 3): Extracts part of string.\n• strpos($text, \"Programming\"): Finds starting position of word.",
             code: "<?php\n$text = \" PHP Programming \";\necho strlen($text);\necho trim($text);\necho strtoupper($text);\necho strtolower($text);\necho str_replace(\"PHP\", \"Web\", $text);\necho substr($text, 0, 3);\necho strpos($text, \"Programming\");\n?>"
           },
@@ -1703,7 +2439,7 @@
             type: "5mark",
             marks: "5 Marks Long",
             question: "How would you improve efficiency and maintainability in handling arrays and loops in PHP applications?",
-            analogy: "Moonnu pro tips: for loop-inu pakaram clean aaya foreach use cheyyuka, array_filter()/array_map() built-in functions use cheyyuka, associative arrays-il meaningful keys kodukkuka!",
+            analogy: "Moonnu pro tips: for loop-inu pakaram clean aaya foreach use cheyyuka, array_filter and array_map built-in functions use cheyyuka, associative arrays-il meaningful keys kodukkuka!",
             examAnswer: "1. Use foreach instead of for loops: Cleaner, avoids index errors, and faster for arrays.\n2. Use built-in array functions (array_map(), array_filter(), array_reduce()): Optimized in C, faster than manual loops.\n3. Use associative arrays with meaningful keys for better readability and maintenance.",
             code: "$marks = [45, 60, 80, 90];\n$passed = array_filter($marks, fn($m) => $m >= 50);\nprint_r($passed);"
           },
@@ -1712,7 +2448,7 @@
             type: "5mark",
             marks: "5 Marks Long",
             question: "What examples can you find to show the use of switch statements in PHP for displaying days of the week?",
-            analogy: "date('N') 1 muthal 7 vare day number tharum. Switch statement oru railway track switcher pole 1 aanel Monday, 5 aanel Friday ennu match cheythu print cheyyunnu!",
+            analogy: "date N function 1 muthal 7 vare day number tharum. Switch statement oru railway track switcher pole 1 aanel Monday, 5 aanel Friday ennu match cheythu print cheyyunnu!",
             examAnswer: "Use date('N') to get the current day number (1 = Monday to 7 = Sunday) and match each case inside a switch statement with break statements.",
             code: "<?php\n$dayNumber = date('N');\nswitch ($dayNumber) {\n  case 1: echo \"Today is Monday\"; break;\n  case 2: echo \"Today is Tuesday\"; break;\n  case 3: echo \"Today is Wednesday\"; break;\n  case 4: echo \"Today is Thursday\"; break;\n  case 5: echo \"Today is Friday\"; break;\n  case 6: echo \"Today is Saturday\"; break;\n  case 7: echo \"Today is Sunday\"; break;\n  default: echo \"Invalid day!\"; break;\n}\n?>"
           },
@@ -1721,7 +2457,7 @@
             type: "5mark",
             marks: "5 Marks Long",
             question: "Predict what would happen if you set display_errors = On in production.",
-            analogy: "Live server-il display_errors = On ittal, database password/username, file paths okke browser-il errors aayi hackers-inu kaanan pattum! Athukondu production-il display_errors = Off vekkanam.",
+            analogy: "Live server-il display_errors On ittal, database password, username, file paths okke browser-il errors aayi hackers-inu kaanan pattum! Athukondu production-il display_errors Off vekkanam.",
             examAnswer: "• PHP errors are shown directly in the user's browser.\n• Sensitive details (file paths, SQL queries, database usernames) are exposed to attackers, creating a major security risk.\n• Solution: In production set display_errors = Off and log_errors = On; keep display_errors = On only in development.",
             code: ""
           },
@@ -1730,7 +2466,7 @@
             type: "5mark",
             marks: "5 Marks Long",
             question: "What examples can you find to sum all elements of an array using a foreach loop?",
-            analogy: "$sum = 0 enna oru kutti piggy bank thudanguka. Foreach loop vazhi array-ile oro number-um eduthu $sum += $num; vechu koottiyal total 150 kittum!",
+            analogy: "sum equals 0 enna oru kutti piggy bank thudanguka. Foreach loop vazhi array-ile oro number-um eduthu koottiyal total 150 kittum!",
             examAnswer: "Initialize $sum = 0, loop through each element in $numbers using foreach, add each value with $sum += $num, and echo the total (Output: 150).",
             code: "<?php\n$numbers = [10, 20, 30, 40, 50];\n$sum = 0;\nforeach ($numbers as $num) {\n  $sum += $num;\n}\necho \"The total sum is: $sum\"; // Output: 150\n?>"
           },
@@ -1739,7 +2475,7 @@
             type: "5mark",
             marks: "5 Marks Long",
             question: "What might you include in a plan for obtaining, installing, and configuring PHP on both Windows and Ubuntu?",
-            analogy: "Windows-il XAMPP allengil WAMP install cheyyuka; Ubuntu-vil 'sudo apt install php' adikkuka. Pinne php.ini edit cheythu phpinfo() vechu test cheyyuka!",
+            analogy: "Windows-il XAMPP allengil WAMP install cheyyuka; Ubuntu-vil sudo apt install php adikkuka. Pinne php.ini edit cheythu phpinfo vechu test cheyyuka!",
             examAnswer: "1. Obtaining PHP: Download from php.net or use OS package managers.\n2. Installation on Windows: Install an all-in-one bundle like XAMPP or WAMP and start Apache from the Control Panel.\n3. Installation on Ubuntu: Run 'sudo apt update' and 'sudo apt install php libapache2-mod-php php-mysql'.\n4. Configuration & Testing: Edit php.ini (memory_limit, upload_max_filesize, error_reporting), restart Apache, and test using <?php phpinfo(); ?>.",
             code: ""
           },
@@ -1748,7 +2484,7 @@
             type: "5mark",
             marks: "5 Marks Long",
             question: "What changes would you make to a PHP application to guard against its common security risks, applying the key best practices available?",
-            analogy: "PHP app safe aakkan ee best practices exam-il ezhuthuka: input sanitization, prepared SQL statements, risky functions disable cheyyuka, HTTPS, secure cookies, display_errors = Off, upload check!",
+            analogy: "PHP app safe aakkan ee best practices exam-il ezhuthuka: input sanitization, prepared SQL statements, risky functions disable cheyyuka, HTTPS, secure cookies, display_errors Off, upload check!",
             examAnswer: "• Input Validation & Sanitization using filter_input().\n• Prevent SQL Injection using prepared statements (PDO or MySQLi).\n• Disable Dangerous Functions (exec(), shell_exec(), system()) in php.ini.\n• Use HTTPS (SSL/TLS) and HTTP-only secure cookies.\n• Set display_errors = Off in production.\n• Validate file uploads (check MIME types, store outside web root).\n• Set allow_url_include = Off and allow_url_fopen = Off.\n• Keep PHP updated and enforce minimal file permissions.",
             code: ""
           },
@@ -1757,7 +2493,7 @@
             type: "5mark",
             marks: "5 Marks Long",
             question: "How would you solve the need to add functionality to PHP without recompiling it?",
-            analogy: "PHP veendum compile cheyyathe puthiya features add cheyyan Dynamic Extensions (.dll on Windows, .so on Linux) php.ini-yil 'extension' directive vazhi load cheythal mathi!",
+            analogy: "PHP veendum compile cheyyathe puthiya features add cheyyan Dynamic Extensions, .dll on Windows, .so on Linux, php.ini-yil extension directive vazhi load cheythal mathi!",
             examAnswer: "We solve this using Dynamic Extensions:\n• Additional modules (for databases, XML, images, encryption) are loaded at runtime as shared libraries (.dll on Windows, .so on Linux).\n• They are enabled using the 'extension' directive in php.ini, with the folder path set via 'extension_dir'.\n• PHP loads them at startup without needing to recompile PHP from source.",
             code: ""
           },
@@ -1766,7 +2502,7 @@
             type: "5mark",
             marks: "5 Marks Long",
             question: "What approach would you use to organize php.ini configuration parameters into categories, with examples of each?",
-            analogy: "php.ini settings-ne 6 groups aayi divide cheyyam: Language Options, Security, Resource Limits, Error Handling, Paths/Directories, pinne Data Handling!",
+            analogy: "php.ini settings-ne 6 groups aayi divide cheyyam: Language Options, Security, Resource Limits, Error Handling, Paths and Directories, pinne Data Handling!",
             examAnswer: "php.ini parameters can be organized into 6 categories:\n1. Language Options: short_open_tag, precision.\n2. Security Parameters: disable_functions, allow_url_fopen, allow_url_include.\n3. Resource Limits: memory_limit, max_execution_time, upload_max_filesize, post_max_size.\n4. Error Handling & Logging: error_reporting, display_errors, log_errors, error_log.\n5. Paths & Directories: include_path, open_basedir, extension_dir.\n6. Data Handling: variables_order, max_input_vars.",
             code: ""
           }
@@ -1775,17 +2511,14 @@
     };
 
     // =========================================================================
-    // STATE MANAGEMENT FOR MANGLISH AUDIOBOOK / PODCAST ENGINE
-    // Supports Gemini Neural TTS (warm human-like voice) + seamless Web Speech fallback
+    // ROCK-SOLID AUDIO ENGINE (100% RELIABLE BROWSER SPEECH + CHIME FEEDBACK)
     // =========================================================================
     let currentModuleId = 1;
     let currentTypeFilter = 'all';
     let searchQuery = '';
     let examMode = false;
-    let useNeuralTTS = true;
     let autoNext = true;
 
-    // Audio playback state
     let filteredQuestions = [];
     let activeQuestionIndex = 0;
     let speechChunks = []; // Array of { text, section, label }
@@ -1795,138 +2528,176 @@
     const speeds = [0.85, 1.0, 1.15, 1.3];
     let speedIdx = 1;
     let selectedVoice = null;
-    let synth = window.speechSynthesis;
     let userPausedManually = false;
-
-    // Gemini Neural Audio cache & player
-    const ttsAudioCache = new Map();
-    let currentAudioEl = null;
+    let speakTimer = null;
+    let keepAliveTimer = null;
     let progressTimer = null;
+    let chunkStartTime = 0;
+    let estimatedChunkDuration = 4.5;
+
+    // Global reference to prevent Chrome garbage-collecting active utterances
+    window._activeUtterance = null;
 
     // =========================================================================
     // INITIALIZATION
     // =========================================================================
     window.onload = function () {
       initTheme();
-      loadVoices();
-      if (speechSynthesis.onvoiceschanged !== undefined) {
-        speechSynthesis.onvoiceschanged = loadVoices;
-      }
+      initVoices();
       renderModuleTabs();
       applyFiltersAndRender();
       setupKeyboardShortcuts();
+      startChromeKeepAlive();
     };
 
     function initTheme() {
       const saved = localStorage.getItem('lamp_podcast_theme');
-      if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (saved === 'dark' || (!saved && prefersDark)) {
         document.documentElement.classList.add('dark');
       }
+      updateThemeButtonText();
     }
 
     function toggleTheme() {
       const isDark = document.documentElement.classList.toggle('dark');
       localStorage.setItem('lamp_podcast_theme', isDark ? 'dark' : 'light');
+      updateThemeButtonText();
+    }
+
+    function updateThemeButtonText() {
+      const isDark = document.documentElement.classList.contains('dark');
+      document.getElementById('themeIcon').textContent = isDark ? '☀️ Light' : '🌙 Dark';
     }
 
     function showToast(msg) {
       const box = document.getElementById('toastBox');
       box.textContent = msg;
-      box.classList.remove('opacity-0');
+      box.classList.add('show');
       clearTimeout(window._toastTimer);
       window._toastTimer = setTimeout(() => {
-        box.classList.add('opacity-0');
+        box.classList.remove('show');
       }, 2200);
     }
 
-    function loadVoices() {
-      const voices = synth.getVoices();
-      const select = document.getElementById('voiceSelect');
-      if (!voices.length) return;
+    // Subtle Web Audio API click/chime so user gets immediate tactile feedback
+    function playSoftChime(freq = 520, duration = 0.08) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!window._audioCtx) window._audioCtx = new AudioCtx();
+        if (window._audioCtx.state === 'suspended') window._audioCtx.resume();
 
-      // Prioritize Indian English (en-IN), Malayalam (ml-IN), and natural English voices for smooth Manglish
-      const preferredVoices = voices.filter(v => {
-        const lang = v.lang.toLowerCase();
-        return lang.includes('in') || lang.startsWith('ml') || lang.startsWith('en');
-      });
-      const listToUse = preferredVoices.length ? preferredVoices : voices;
-
-      // Sort so en-IN / ml-IN / Natural / Google voices appear first
-      listToUse.sort((a, b) => {
-        const score = (v) => {
-          const l = v.lang.toLowerCase();
-          const n = v.name.toLowerCase();
-          let s = 0;
-          if (l.includes('ml-in')) s += 50;
-          if (l.includes('en-in')) s += 45;
-          if (n.includes('natural') || n.includes('neural') || n.includes('google')) s += 20;
-          return s;
-        };
-        return score(b) - score(a);
-      });
-
-      select.innerHTML = '';
-      listToUse.forEach((voice) => {
-        const opt = document.createElement('option');
-        opt.value = voice.name;
-        opt.textContent = `${voice.name.replace(/Microsoft |Google |Apple /g, '')} (${voice.lang})`;
-        select.appendChild(opt);
-      });
-
-      if (!selectedVoice && listToUse.length > 0) {
-        selectedVoice = listToUse[0];
-      }
-      if (selectedVoice) {
-        select.value = selectedVoice.name;
+        const osc = window._audioCtx.createOscillator();
+        const gain = window._audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, window._audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.05, window._audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, window._audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(window._audioCtx.destination);
+        osc.start();
+        osc.stop(window._audioCtx.currentTime + duration);
+      } catch (e) {
+        // Ignore if audio context is restricted
       }
     }
 
-    function toggleNeuralTTS() {
-      useNeuralTTS = !useNeuralTTS;
-      const btn = document.getElementById('neuralToggleBtn');
-      const dot = document.getElementById('neuralDot');
-      const label = document.getElementById('neuralLabel');
-      if (useNeuralTTS) {
-        dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
-        label.textContent = 'Human AI Voice: ON';
-        btn.classList.add('border-emerald-300', 'dark:border-emerald-700', 'text-emerald-700', 'dark:text-emerald-300');
-        showToast('Human-like AI Manglish Voice ON');
-      } else {
-        dot.className = 'w-2 h-2 rounded-full bg-slate-400';
-        label.textContent = 'Device Voice: ON';
-        btn.classList.remove('border-emerald-300', 'dark:border-emerald-700', 'text-emerald-700', 'dark:text-emerald-300');
-        showToast('Switched to Offline Device Voice');
+    function initVoices() {
+      if (!('speechSynthesis' in window)) {
+        showToast('Speech synthesis not supported in this browser.');
+        return;
       }
-      if (isPlaying) {
-        speakCurrentChunk();
-      }
-    }
 
-    function toggleAutoNext() {
-      autoNext = !autoNext;
-      const btn = document.getElementById('autoNextBtn');
-      btn.querySelector('span').textContent = autoNext ? 'Auto-Next: ON' : 'Auto-Next: OFF';
-      showToast(autoNext ? 'Auto-Next Question ON' : 'Auto-Next Question OFF');
-    }
-        select.appendChild(opt);
-      });
+      const populate = () => {
+        const voices = window.speechSynthesis.getVoices();
+        const select = document.getElementById('voiceSelect');
+        if (!voices || voices.length === 0) return;
 
-      if (selectedVoice) {
-        select.value = selectedVoice.name;
-      }
+        // Prioritize Indian English (en-IN), Malayalam (ml-IN), and natural English voices
+        const filtered = voices.filter(v => {
+          const lang = (v.lang || '').toLowerCase();
+          return lang.includes('in') || lang.startsWith('ml') || lang.startsWith('en');
+        });
+        const list = filtered.length ? filtered : voices;
+
+        list.sort((a, b) => {
+          const score = (v) => {
+            const l = (v.lang || '').toLowerCase();
+            const n = (v.name || '').toLowerCase();
+            let s = 0;
+            if (l.includes('en-in')) s += 60;
+            if (l.includes('ml-in')) s += 55;
+            if (n.includes('natural') || n.includes('neural') || n.includes('google') || n.includes('ravi') || n.includes('heera') || n.includes('neerja')) s += 25;
+            return s;
+          };
+          return score(b) - score(a);
+        });
+
+        select.innerHTML = '';
+        list.forEach((v) => {
+          const opt = document.createElement('option');
+          opt.value = v.name;
+          opt.textContent = `${v.name.replace(/Microsoft |Google |Apple /g, '')} (${v.lang})`;
+          select.appendChild(opt);
+        });
+
+        if (!selectedVoice && list.length > 0) {
+          selectedVoice = list[0];
+        }
+        if (selectedVoice) {
+          select.value = selectedVoice.name;
+        }
+      };
+
+      populate();
+      window.speechSynthesis.onvoiceschanged = populate;
+      // Extra polling fallback for mobile Chrome / Safari
+      setTimeout(populate, 300);
+      setTimeout(populate, 1000);
     }
 
     function changeVoice() {
       const name = document.getElementById('voiceSelect').value;
-      const voices = synth.getVoices();
+      const voices = window.speechSynthesis.getVoices();
       selectedVoice = voices.find(v => v.name === name) || null;
+      showToast('Voice updated!');
       if (isPlaying) {
         speakCurrentChunk();
       }
     }
 
+    // Chrome bug workaround: prevents speechSynthesis from freezing on >15s utterances
+    function startChromeKeepAlive() {
+      clearInterval(keepAliveTimer);
+      keepAliveTimer = setInterval(() => {
+        if ('speechSynthesis' in window && window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
+          window.speechSynthesis.pause();
+          window.speechSynthesis.resume();
+        }
+      }, 12000);
+    }
+
+    function testAudioUnlock() {
+      playSoftChime(660, 0.12);
+      if (!('speechSynthesis' in window)) {
+        showToast('Browser speech not supported');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      clearTimeout(speakTimer);
+      speakTimer = setTimeout(() => {
+        const u = new SpeechSynthesisUtterance("Namaskaram machane! Audio ready aanu. Namukku padichu thudangam!");
+        u.rate = playbackRate;
+        if (selectedVoice) u.voice = selectedVoice;
+        window._activeUtterance = u;
+        window.speechSynthesis.speak(u);
+        showToast('🔊 Speaking test greeting...');
+      }, 60);
+    }
+
     // =========================================================================
-    // UI RENDERING: MODULE TABS, FILTERS & QUESTION CARDS
+    // UI RENDERING: TABS, FILTERS, QUICK JUMP & QUESTION CARDS
     // =========================================================================
     function renderModuleTabs() {
       const container = document.getElementById('moduleTabs');
@@ -1937,16 +2708,14 @@
         const isActive = modId === currentModuleId;
         const btn = document.createElement('button');
         btn.onclick = () => selectModule(modId);
-        btn.className = isActive
-          ? 'text-left p-2.5 rounded-xl bg-amber-500 text-slate-950 font-bold shadow-md shadow-amber-500/20 transition'
-          : 'text-left p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition';
+        btn.className = isActive ? 'module-tab active' : 'module-tab';
 
         btn.innerHTML = `
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-extrabold uppercase tracking-wider">${mod.shortTitle}</span>
-            <span class="text-[10px] px-1.5 py-0.5 rounded-md ${isActive ? 'bg-slate-950/15 text-slate-950' : 'bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-400'}">40 Qs</span>
+          <div class="module-tab-top">
+            <span>${mod.shortTitle}</span>
+            <span class="module-count">${mod.questions.length} Qs</span>
           </div>
-          <div class="text-xs font-semibold truncate mt-0.5">${mod.title.replace(/^Module \d:\s*/, '')}</div>
+          <div class="module-tab-name">${mod.title.replace(/^Module \d:\s*/, '')}</div>
         `;
         container.appendChild(btn);
       });
@@ -1959,6 +2728,7 @@
       activeChunkIndex = 0;
       renderModuleTabs();
       applyFiltersAndRender();
+      playSoftChime(480, 0.06);
     }
 
     function setTypeFilter(type) {
@@ -1969,9 +2739,9 @@
 
       document.querySelectorAll('.filter-pill').forEach(btn => {
         if (btn.dataset.type === type) {
-          btn.className = 'filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-500 text-white shadow-sm transition';
+          btn.classList.add('active');
         } else {
-          btn.className = 'filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition';
+          btn.classList.remove('active');
         }
       });
 
@@ -1983,17 +2753,35 @@
       applyFiltersAndRender();
     }
 
+    function toggleAutoNext() {
+      autoNext = !autoNext;
+      const btn = document.getElementById('autoNextBtn');
+      const dot = document.getElementById('autoNextDot');
+      const text = document.getElementById('autoNextText');
+      if (autoNext) {
+        btn.classList.add('active');
+        dot.className = 'dot green';
+        text.textContent = 'Auto-Next: ON';
+        showToast('Auto-Next Question ON');
+      } else {
+        btn.classList.remove('active');
+        dot.className = 'dot';
+        text.textContent = 'Auto-Next: OFF';
+        showToast('Auto-Next Question OFF');
+      }
+    }
+
     function toggleExamMode() {
       examMode = !examMode;
-      const dot = document.getElementById('examModeDot');
       const btn = document.getElementById('examModeBtn');
+      const dot = document.getElementById('examModeDot');
       if (examMode) {
-        dot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-ping';
-        btn.classList.add('border-amber-500', 'text-amber-600', 'dark:text-amber-400');
-        showToast('Self-Test Mode ON: Answers hidden until spoken or tapped!');
+        btn.classList.add('active');
+        dot.className = 'dot amber';
+        showToast('Self-Test Mode ON: Answers blurred until spoken or clicked!');
       } else {
-        dot.className = 'w-2 h-2 rounded-full bg-slate-400';
-        btn.classList.remove('border-amber-500', 'text-amber-600', 'dark:text-amber-400');
+        btn.classList.remove('active');
+        dot.className = 'dot';
         showToast('Self-Test Mode OFF: All answers visible');
       }
       renderCards();
@@ -2020,6 +2808,7 @@
       }
 
       updateEpisodeBadge();
+      renderQuickJumpBar();
       renderCards();
       buildSpeechChunksForQuestion(activeQuestionIndex);
     }
@@ -2030,8 +2819,22 @@
       document.getElementById('episodeProgressBadge').textContent = `Q${current} of ${total}`;
     }
 
+    function renderQuickJumpBar() {
+      const bar = document.getElementById('quickJumpBar');
+      bar.innerHTML = '<span class="quick-jump-label">Jump to:</span>';
+      filteredQuestions.forEach((q, idx) => {
+        const pill = document.createElement('button');
+        pill.className = idx === activeQuestionIndex ? 'jump-num active' : 'jump-num';
+        pill.textContent = q.num.replace(/\s*\(.*\)/, '');
+        pill.onclick = () => {
+          playSpecificQuestion(idx);
+        };
+        bar.appendChild(pill);
+      });
+    }
+
     function escapeHtml(str) {
-      return str
+      return String(str)
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;');
@@ -2043,104 +2846,63 @@
 
       if (filteredQuestions.length === 0) {
         container.innerHTML = `
-          <div class="text-center py-12 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">
-            <p class="text-sm font-semibold text-slate-600 dark:text-slate-300">No questions matched your search filter.</p>
-            <button onclick="document.getElementById('searchInput').value=''; handleSearch();" class="mt-3 px-4 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-bold">Clear Search</button>
+          <div class="q-card" style="text-align:center; padding: 32px;">
+            <p style="font-weight:700; margin-bottom:10px;">No questions matched your search filter.</p>
+            <button onclick="document.getElementById('searchInput').value=''; handleSearch();" class="primary-cta">Clear Search</button>
           </div>
         `;
         return;
       }
 
+      const activeChunk = speechChunks[activeChunkIndex];
+      const activeSection = activeChunk ? activeChunk.section : 0;
+
       filteredQuestions.forEach((item, idx) => {
         const isCurrentCard = idx === activeQuestionIndex;
-        const badgeColor =
-          item.type === '1mark'
-            ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300'
-            : item.type === '3mark'
-            ? 'bg-sky-100 text-sky-800 dark:bg-sky-500/20 dark:text-sky-300'
-            : 'bg-purple-100 text-purple-800 dark:bg-purple-500/20 dark:text-purple-300';
+        const marksClass =
+          item.type === '1mark' ? 'marks-1' : item.type === '3mark' ? 'marks-3' : 'marks-5';
 
         const card = document.createElement('article');
         card.id = `q-card-${idx}`;
-        card.className = `rounded-2xl p-4 sm:p-5 border transition-all duration-200 ${
-          isCurrentCard
-            ? 'bg-white dark:bg-slate-900 border-amber-500 ring-2 ring-amber-500/30 shadow-lg'
-            : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 shadow-sm'
-        }`;
+        card.className = isCurrentCard ? 'q-card active-card' : 'q-card';
 
-        const hideAnswerClass = examMode && !isCurrentCard ? 'blur-sm select-none cursor-pointer' : '';
+        const hideAnswerClass = examMode && !isCurrentCard ? 'blurred-answer' : '';
 
         card.innerHTML = `
-          <!-- Card Header: Question Number, Marks Badge & Play Question Button -->
-          <div class="flex items-start justify-between gap-3 mb-3">
-            <div class="flex items-center gap-2 flex-wrap">
-              <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-slate-900 text-white dark:bg-slate-800 dark:text-amber-400">
-                ${escapeHtml(item.num)}
-              </span>
-              <span class="px-2.5 py-1 rounded-lg text-xs font-semibold ${badgeColor}">
-                ${escapeHtml(item.marks)}
-              </span>
+          <div class="q-card-header">
+            <div class="q-badges">
+              <span class="q-num-badge">${escapeHtml(item.num)}</span>
+              <span class="q-marks-badge ${marksClass}">${escapeHtml(item.marks)}</span>
             </div>
 
-            <button onclick="playSpecificQuestion(${idx})" class="px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition shrink-0 ${
-              isCurrentCard && isPlaying
-                ? 'bg-amber-500 text-slate-950 shadow-md'
-                : 'bg-slate-100 dark:bg-slate-800 hover:bg-amber-500 hover:text-slate-950 text-slate-700 dark:text-slate-200'
-            }">
-              <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            <button onclick="playSpecificQuestion(${idx})" class="listen-btn ${isCurrentCard && isPlaying ? 'speaking' : ''}">
+              <svg width="13" height="13" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
               <span>${isCurrentCard && isPlaying ? 'Speaking...' : 'Listen Q&A'}</span>
             </button>
           </div>
 
-          <!-- STEP 1: THE EXAM QUESTION -->
-          <div id="chunk-box-${idx}-0" onclick="playSpecificChunk(${idx}, 0)" class="cursor-pointer rounded-xl p-3 mb-3 transition ${
-            isCurrentCard && activeChunkIndex === 0
-              ? 'bg-amber-50 dark:bg-amber-500/10 border-l-4 border-amber-500'
-              : 'bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800'
-          }">
-            <div class="text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 mb-1">
-              1. Exam Question
-            </div>
-            <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-snug">
-              ${escapeHtml(item.question)}
-            </h3>
+          <!-- STEP 1: EXAM QUESTION -->
+          <div onclick="playSpecificChunk(${idx}, 0)" class="step-box step-q ${isCurrentCard && activeSection === 0 ? 'speaking-step' : ''}">
+            <div class="step-label label-amber">1. Exam Question</div>
+            <h3 class="step-q-text">${escapeHtml(item.question)}</h3>
           </div>
 
-          <!-- Answer Container (Blurrable in Self-Test Mode) -->
-          <div onclick="this.classList.remove('blur-sm', 'select-none')" class="space-y-3 transition ${hideAnswerClass}">
+          <!-- ANSWER WRAPPER -->
+          <div onclick="this.classList.remove('blurred-answer')" class="${hideAnswerClass}">
             
-            <!-- STEP 2: 7TH-GRADE SIMPLE ANALOGY -->
-            <div id="chunk-box-${idx}-1" onclick="playSpecificChunk(${idx}, 1)" class="cursor-pointer rounded-xl p-3 transition ${
-              isCurrentCard && activeChunkIndex === 1
-                ? 'bg-indigo-50 dark:bg-indigo-500/15 border-l-4 border-indigo-500'
-                : 'bg-indigo-50/60 dark:bg-indigo-950/30 hover:bg-indigo-50 dark:hover:bg-indigo-950/50'
-            }">
-              <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">
-                2. Easy 7th-Grade Explanation (Think of it like...)
-              </div>
-              <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
-                ${escapeHtml(item.analogy)}
-              </p>
+            <!-- STEP 2: 7TH-GRADE MANGLISH EXPLANATION -->
+            <div onclick="playSpecificChunk(${idx}, 1)" class="step-box step-analogy ${isCurrentCard && activeSection === 1 ? 'speaking-step' : ''}">
+              <div class="step-label label-indigo">2. Easy 7th-Grade Manglish Explanation (Story & Analogy)</div>
+              <p class="step-body-text">${escapeHtml(item.analogy)}</p>
             </div>
 
             <!-- STEP 3: EXAM-READY ANSWER -->
-            <div id="chunk-box-${idx}-2" onclick="playSpecificChunk(${idx}, 2)" class="cursor-pointer rounded-xl p-3 transition ${
-              isCurrentCard && activeChunkIndex >= 2
-                ? 'bg-emerald-50 dark:bg-emerald-500/15 border-l-4 border-emerald-500'
-                : 'bg-emerald-50/50 dark:bg-emerald-950/20 hover:bg-emerald-50 dark:hover:bg-emerald-950/40'
-            }">
-              <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 mb-1">
-                3. What to Write in Your Exam (Answer)
-              </div>
-              <div class="text-xs sm:text-sm text-slate-800 dark:text-slate-100 whitespace-pre-line leading-relaxed font-medium">
-                ${escapeHtml(item.examAnswer)}
-              </div>
-              ${
-                item.code
-                  ? `<pre class="mt-2.5 p-3 rounded-xl bg-slate-900 text-amber-300 font-mono text-xs overflow-x-auto border border-slate-800"><code>${escapeHtml(item.code)}</code></pre>`
-                  : ''
-              }
+            <div onclick="playSpecificChunk(${idx}, 2)" class="step-box step-exam ${isCurrentCard && activeSection === 2 ? 'speaking-step' : ''}">
+              <div class="step-label label-emerald">3. What to Write in Your Exam (Answer)</div>
+              <div class="step-body-text" style="font-weight: 500;">${escapeHtml(item.examAnswer)}</div>
+              ${item.code ? `<pre class="code-block"><code>${escapeHtml(item.code)}</code></pre>` : ''}
             </div>
+
           </div>
         `;
 
@@ -2149,7 +2911,7 @@
     }
 
     // =========================================================================
-    // AUDIO ENGINE: SENTENCE-BY-SENTENCE CHUNKING FOR SMOOTH -5s / +5s SKIPPING
+    // AUDIO CHUNKING & PLAYBACK ENGINE (WITH RELIABLE -5s / +5s SKIPPING)
     // =========================================================================
     function cleanTextForSpeech(raw) {
       return raw
@@ -2173,7 +2935,7 @@
     }
 
     function splitIntoShortSentences(text) {
-      // Split long blocks into ~5-second spoken chunks so -5s and +5s feel crisp and responsive
+      // Split into ~4-5 second spoken sentences so -5s and +5s feel natural and accurate
       const cleaned = cleanTextForSpeech(text);
       const rawParts = cleaned.match(/[^.!?]+[.!?]*/g) || [cleaned];
       const chunks = [];
@@ -2181,7 +2943,7 @@
       rawParts.forEach(part => {
         const trimmed = part.trim();
         if (!trimmed) return;
-        if (trimmed.length > 130 && trimmed.includes(',')) {
+        if (trimmed.length > 115 && trimmed.includes(',')) {
           trimmed.split(',').forEach(sub => {
             if (sub.trim()) chunks.push(sub.trim());
           });
@@ -2199,21 +2961,21 @@
 
       const item = filteredQuestions[qIdx];
 
-      // Chunk Group 0: Manglish Intro + Exam Question
-      const qSentences = splitIntoShortSentences(`Namaskaram machane! ${item.num} nokkam. ${item.question}`);
-      qSentences.forEach(s => {
+      // Section 0: Manglish Intro + Exam Question
+      const qIntro = `Namaskaram machane! ${item.num.replace(/\(.*\)/, '')} nokkam. ${item.question}`;
+      splitIntoShortSentences(qIntro).forEach(s => {
         speechChunks.push({ text: s, section: 0, label: '1. Exam Question' });
       });
 
-      // Chunk Group 1: 7th-Grade Simple Manglish Explanation
-      const analogySentences = splitIntoShortSentences(`Ithu valare simple aanu, sradhichu kelkku. ${item.analogy}`);
-      analogySentences.forEach(s => {
+      // Section 1: 7th-Grade Manglish Explanation
+      const mStory = `Ithu valare simple aanu, sradhichu kelkku. ${item.analogy}`;
+      splitIntoShortSentences(mStory).forEach(s => {
         speechChunks.push({ text: s, section: 1, label: '2. Manglish Story' });
       });
 
-      // Chunk Group 2: Exam Answer + Manglish Wrap-up
-      const ansSentences = splitIntoShortSentences(`Ini exam-il ezhuthenda exact answer nokkam. ${item.examAnswer}. Ee points exam-il marakkaruthu ketto!`);
-      ansSentences.forEach(s => {
+      // Section 2: Exam-Ready Answer
+      const eAns = `Ini exam-il ezhuthenda exact answer nokkam. ${item.examAnswer}. Ee points exam-il marakkaruthu ketto!`;
+      splitIntoShortSentences(eAns).forEach(s => {
         speechChunks.push({ text: s, section: 2, label: '3. Exam Answer' });
       });
 
@@ -2221,6 +2983,7 @@
     }
 
     function playFromBeginning() {
+      playSoftChime(580, 0.08);
       activeQuestionIndex = 0;
       activeChunkIndex = 0;
       buildSpeechChunksForQuestion(0);
@@ -2228,6 +2991,7 @@
     }
 
     function playSpecificQuestion(qIdx) {
+      playSoftChime(540, 0.07);
       activeQuestionIndex = qIdx;
       activeChunkIndex = 0;
       buildSpeechChunksForQuestion(qIdx);
@@ -2235,6 +2999,7 @@
     }
 
     function playSpecificChunk(qIdx, sectionIdx) {
+      playSoftChime(540, 0.07);
       activeQuestionIndex = qIdx;
       buildSpeechChunksForQuestion(qIdx);
       const foundIdx = speechChunks.findIndex(c => c.section === sectionIdx);
@@ -2246,6 +3011,7 @@
       if (isPlaying) {
         pauseAudio();
       } else {
+        playSoftChime(560, 0.07);
         if (!speechChunks.length) {
           buildSpeechChunksForQuestion(activeQuestionIndex);
         }
@@ -2264,124 +3030,51 @@
     function pauseAudio() {
       userPausedManually = true;
       isPlaying = false;
-      synth.cancel();
-      if (currentAudioEl) {
-        currentAudioEl.pause();
-      }
+      clearTimeout(speakTimer);
       clearInterval(progressTimer);
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
       updatePlayButtonVisuals();
+      renderCards();
     }
 
     function stopAudio() {
       userPausedManually = true;
       isPlaying = false;
-      synth.cancel();
-      if (currentAudioEl) {
-        currentAudioEl.pause();
-        currentAudioEl = null;
-      }
+      clearTimeout(speakTimer);
       clearInterval(progressTimer);
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
       updatePlayButtonVisuals();
     }
 
-    // Helper: Convert Gemini PCM16 base64 audio to playable WAV Blob
-    function pcmToWavBlob(base64Pcm, sampleRate = 24000) {
-      const binary = atob(base64Pcm);
-      const len = binary.length;
-      const pcmBytes = new Uint8Array(len);
-      for (let i = 0; i < len; i++) pcmBytes[i] = binary.charCodeAt(i);
-
-      const wavHeader = new ArrayBuffer(44);
-      const view = new DataView(wavHeader);
-      const writeStr = (offset, str) => {
-        for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
-      };
-      writeStr(0, 'RIFF');
-      view.setUint32(4, 36 + len, true);
-      writeStr(8, 'WAVE');
-      writeStr(12, 'fmt ');
-      view.setUint32(16, 16, true);
-      view.setUint16(20, 1, true);
-      view.setUint16(22, 1, true);
-      view.setUint32(24, sampleRate, true);
-      view.setUint32(28, sampleRate * 2, true);
-      view.setUint16(32, 2, true);
-      view.setUint16(34, 16, true);
-      writeStr(36, 'data');
-      view.setUint32(40, len, true);
-
-      return new Blob([wavHeader, pcmBytes], { type: 'audio/wav' });
-    }
-
-    async function fetchGeminiNeuralAudio(text) {
-      if (ttsAudioCache.has(text)) {
-        return ttsAudioCache.get(text);
+    function speakCurrentChunk() {
+      if (!('speechSynthesis' in window)) {
+        showToast('Speech synthesis is not available in this browser.');
+        isPlaying = false;
+        updatePlayButtonVisuals();
+        return;
       }
-      const apiKey = "";
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
-      const payload = {
-        contents: [{
-          parts: [{
-            text: `Speak warmly, smoothly, and naturally like a friendly Kerala/Mangaluru senior tutor teaching a 7th-grade student in natural Manglish (Malayalam + English mixture) with clear pronunciation and gentle pauses: ${text}`
-          }]
-        }],
-        generationConfig: {
-          responseModalities: ["AUDIO"],
-          speechConfig: {
-            voiceConfig: {
-              prebuiltVoiceConfig: { voiceName: "Aoede" }
-            }
-          }
-        },
-        model: "gemini-2.5-flash-preview-tts"
-      };
 
-      const res = await fetch(apiUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-      if (!res.ok) throw new Error('TTS API unavailable');
-      const data = await res.json();
-      const part = data?.candidates?.[0]?.content?.parts?.[0];
-      const audioB64 = part?.inlineData?.data;
-      const mimeType = part?.inlineData?.mimeType || '';
-      if (!audioB64) throw new Error('No audio returned');
-
-      const rateMatch = mimeType.match(/rate=(\d+)/);
-      const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
-      const wavBlob = pcmToWavBlob(audioB64, sampleRate);
-      const url = URL.createObjectURL(wavBlob);
-      ttsAudioCache.set(text, url);
-      return url;
-    }
-
-    function advanceAfterChunk() {
-      if (!userPausedManually && isPlaying) {
-        activeChunkIndex++;
-        speakCurrentChunk();
-      }
-    }
-
-    async function speakCurrentChunk() {
-      synth.cancel();
-      if (currentAudioEl) {
-        currentAudioEl.pause();
-        currentAudioEl = null;
-      }
+      clearTimeout(speakTimer);
       clearInterval(progressTimer);
+      window.speechSynthesis.cancel();
 
       if (activeChunkIndex >= speechChunks.length) {
         if (autoNext && activeQuestionIndex + 1 < filteredQuestions.length) {
           activeQuestionIndex++;
           activeChunkIndex = 0;
           buildSpeechChunksForQuestion(activeQuestionIndex);
+          renderQuickJumpBar();
           scrollToActiveCard();
           speakCurrentChunk();
         } else {
           isPlaying = false;
           activeChunkIndex = 0;
           updatePlayButtonVisuals();
+          renderCards();
           showToast('Super machane! Episode complete!');
         }
         return;
@@ -2389,54 +3082,47 @@
 
       const chunk = speechChunks[activeChunkIndex];
       updatePlayerUI();
+      renderQuickJumpBar();
       renderCards();
       scrollToActiveCard();
 
-      // Try warm Gemini Neural TTS first if enabled, with instant fallback to Browser Indian/Malayalam SpeechSynthesis
-      if (useNeuralTTS) {
-        try {
-          document.getElementById('nowPlayingTag').textContent = `${chunk.label} • AI Voice`;
-          const audioUrl = await fetchGeminiNeuralAudio(chunk.text);
-          if (userPausedManually || !isPlaying) return;
+      // Short 60ms delay after cancel() fixes Chrome/Edge bug where utterances get dropped
+      speakTimer = setTimeout(() => {
+        if (userPausedManually || !isPlaying) return;
 
-          const audio = new Audio(audioUrl);
-          audio.playbackRate = playbackRate;
-          currentAudioEl = audio;
-
-          audio.onended = () => advanceAfterChunk();
-          audio.onerror = () => speakWithBrowserFallback(chunk);
-          await audio.play();
-          startSmoothTimelineTicker(audio);
-          return;
-        } catch (err) {
-          // Seamless fallback to browser speech synthesis if offline or rate-limited
+        const utter = new SpeechSynthesisUtterance(chunk.text);
+        utter.rate = playbackRate;
+        utter.pitch = 1.03;
+        if (selectedVoice) {
+          utter.voice = selectedVoice;
         }
-      }
 
-      speakWithBrowserFallback(chunk);
-    }
+        // Estimate duration (~13 chars/sec at 1.0x) for smooth timeline bar
+        estimatedChunkDuration = Math.max(2.2, (chunk.text.length / 13.5) / playbackRate);
+        chunkStartTime = performance.now();
+        startSmoothTimelineTicker();
 
-    function speakWithBrowserFallback(chunk) {
-      if (userPausedManually || !isPlaying) return;
-      document.getElementById('nowPlayingTag').textContent = `${chunk.label} • Voice`;
+        utter.onend = () => {
+          clearInterval(progressTimer);
+          if (!userPausedManually && isPlaying) {
+            activeChunkIndex++;
+            speakCurrentChunk();
+          }
+        };
 
-      const utterance = new SpeechSynthesisUtterance(chunk.text);
-      utterance.rate = playbackRate;
-      utterance.pitch = 1.02;
-      if (selectedVoice) {
-        utterance.voice = selectedVoice;
-      }
+        utter.onerror = (e) => {
+          clearInterval(progressTimer);
+          if (e.error === 'interrupted' || e.error === 'canceled') return;
+          // If one sentence errors, gracefully advance or stop
+          if (!userPausedManually && isPlaying) {
+            activeChunkIndex++;
+            speakCurrentChunk();
+          }
+        };
 
-      utterance.onend = () => advanceAfterChunk();
-      utterance.onerror = (e) => {
-        if (e.error !== 'interrupted' && e.error !== 'canceled') {
-          isPlaying = false;
-          updatePlayButtonVisuals();
-        }
-      };
-
-      synth.speak(utterance);
-      startSmoothTimelineTicker(null);
+        window._activeUtterance = utter;
+        window.speechSynthesis.speak(utter);
+      }, 60);
     }
 
     function formatSeconds(sec) {
@@ -2446,84 +3132,24 @@
       return `${m}:${rem < 10 ? '0' : ''}${rem}`;
     }
 
-    function startSmoothTimelineTicker(audioEl) {
+    function startSmoothTimelineTicker() {
       clearInterval(progressTimer);
       progressTimer = setInterval(() => {
-        if (!isPlaying) return;
-        const totalChunks = Math.max(1, speechChunks.length);
-        let subProgress = 0.5;
-        if (audioEl && audioEl.duration && !isNaN(audioEl.duration)) {
-          subProgress = audioEl.currentTime / audioEl.duration;
-        }
+        if (!isPlaying || !speechChunks.length) return;
+        const elapsed = (performance.now() - chunkStartTime) / 1000;
+        const subProgress = Math.min(0.96, elapsed / estimatedChunkDuration);
+        const totalChunks = speechChunks.length;
         const overallRatio = Math.min(1, (activeChunkIndex + subProgress) / totalChunks);
+
         document.getElementById('chunkProgressBar').style.width = `${overallRatio * 100}%`;
-
-        const estTotalSec = totalChunks * 5;
-        const estCurrSec = overallRatio * estTotalSec;
-        document.getElementById('timeCurrent').textContent = formatSeconds(estCurrSec);
+        const estTotalSec = totalChunks * 4.5;
+        document.getElementById('timeCurrent').textContent = formatSeconds(overallRatio * estTotalSec);
         document.getElementById('timeTotal').textContent = formatSeconds(estTotalSec);
-      }, 150);
-    }
-
-    function stopAudio() {
-      userPausedManually = true;
-      isPlaying = false;
-      synth.cancel();
-      updatePlayButtonVisuals();
-    }
-
-    function speakCurrentChunk() {
-      synth.cancel();
-
-      if (activeChunkIndex >= speechChunks.length) {
-        // Move automatically to the next question in the podcast episode!
-        if (activeQuestionIndex + 1 < filteredQuestions.length) {
-          activeQuestionIndex++;
-          activeChunkIndex = 0;
-          buildSpeechChunksForQuestion(activeQuestionIndex);
-          scrollToActiveCard();
-          speakCurrentChunk();
-        } else {
-          // Reached end of module
-          isPlaying = false;
-          activeChunkIndex = 0;
-          updatePlayButtonVisuals();
-          showToast('Awesome job! You finished this episode!');
-        }
-        return;
-      }
-
-      const chunk = speechChunks[activeChunkIndex];
-      updatePlayerUI();
-      renderCards();
-      scrollToActiveCard();
-
-      const utterance = new SpeechSynthesisUtterance(chunk.text);
-      utterance.rate = playbackRate;
-      if (selectedVoice) {
-        utterance.voice = selectedVoice;
-      }
-
-      utterance.onend = () => {
-        if (!userPausedManually && isPlaying) {
-          activeChunkIndex++;
-          speakCurrentChunk();
-        }
-      };
-
-      utterance.onerror = (e) => {
-        if (e.error !== 'interrupted' && e.error !== 'canceled') {
-          isPlaying = false;
-          updatePlayButtonVisuals();
-        }
-      };
-
-      currentUtterance = utterance;
-      synth.speak(utterance);
+      }, 120);
     }
 
     // =========================================================================
-    // -5s REWIND AND +5s FORWARD CONTROLS
+    // -5s REWIND & +5s FORWARD SKIPPING
     // =========================================================================
     function skipSeconds(deltaSeconds) {
       if (!filteredQuestions.length) return;
@@ -2531,8 +3157,9 @@
         buildSpeechChunksForQuestion(activeQuestionIndex);
       }
 
+      playSoftChime(deltaSeconds < 0 ? 420 : 620, 0.06);
+
       if (deltaSeconds < 0) {
-        // Rewind ~5 seconds (1 spoken sentence chunk back, or previous question if at start)
         if (activeChunkIndex > 0) {
           activeChunkIndex--;
           showToast('⏪ Rewound 5 seconds');
@@ -2546,7 +3173,6 @@
           showToast('⏪ Start of Episode');
         }
       } else {
-        // Forward ~5 seconds (1 spoken sentence chunk ahead, or next question if at end)
         if (activeChunkIndex + 1 < speechChunks.length) {
           activeChunkIndex++;
           showToast('⏩ Skipped forward 5 seconds');
@@ -2562,6 +3188,7 @@
       }
 
       updatePlayerUI();
+      renderQuickJumpBar();
       renderCards();
       scrollToActiveCard();
 
@@ -2571,6 +3198,7 @@
     }
 
     function prevQuestion() {
+      playSoftChime(440, 0.06);
       if (activeQuestionIndex > 0) {
         activeQuestionIndex--;
       } else {
@@ -2578,16 +3206,19 @@
       }
       activeChunkIndex = 0;
       buildSpeechChunksForQuestion(activeQuestionIndex);
+      renderQuickJumpBar();
       renderCards();
       scrollToActiveCard();
       if (isPlaying) speakCurrentChunk();
     }
 
     function nextQuestion() {
+      playSoftChime(600, 0.06);
       if (activeQuestionIndex + 1 < filteredQuestions.length) {
         activeQuestionIndex++;
         activeChunkIndex = 0;
         buildSpeechChunksForQuestion(activeQuestionIndex);
+        renderQuickJumpBar();
         renderCards();
         scrollToActiveCard();
         if (isPlaying) speakCurrentChunk();
@@ -2624,11 +3255,11 @@
       if (isPlaying) {
         playIcon.classList.add('hidden');
         pauseIcon.classList.remove('hidden');
-        waveform.classList.remove('paused-wave');
+        waveform.classList.remove('paused');
       } else {
         playIcon.classList.remove('hidden');
         pauseIcon.classList.add('hidden');
-        waveform.classList.add('paused-wave');
+        waveform.classList.add('paused');
       }
     }
 
@@ -2636,7 +3267,6 @@
       updateEpisodeBadge();
       const item = filteredQuestions[activeQuestionIndex];
       const chunk = speechChunks[activeChunkIndex];
-
       if (!item) return;
 
       document.getElementById('nowPlayingQTitle').textContent = `${item.num}: ${item.question}`;
@@ -2645,8 +3275,14 @@
         document.getElementById('liveSubtitle').textContent = `"${chunk.text}"`;
       }
 
-      const pct = speechChunks.length > 0 ? ((activeChunkIndex + 1) / speechChunks.length) * 100 : 0;
+      const totalChunks = Math.max(1, speechChunks.length);
+      const pct = ((activeChunkIndex + 1) / totalChunks) * 100;
       document.getElementById('chunkProgressBar').style.width = `${pct}%`;
+
+      const estTotalSec = totalChunks * 4.5;
+      const estCurrSec = ((activeChunkIndex + 1) / totalChunks) * estTotalSec;
+      document.getElementById('timeCurrent').textContent = formatSeconds(estCurrSec);
+      document.getElementById('timeTotal').textContent = formatSeconds(estTotalSec);
     }
 
     function scrollToActiveCard() {
@@ -2658,7 +3294,8 @@
 
     function setupKeyboardShortcuts() {
       document.addEventListener('keydown', (e) => {
-        if (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'SELECT') return;
+        const tag = document.activeElement ? document.activeElement.tagName : '';
+        if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
         if (e.code === 'Space') {
           e.preventDefault();
           togglePlayPause();
@@ -2673,4 +3310,4 @@
     }
   </script>
 </body>
-  </html>
+</html>
