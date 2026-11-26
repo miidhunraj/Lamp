@@ -1,0 +1,2410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LAMP Tech Podcast & Audiobook Study Player (Modules 1–4)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Custom scrollbar and subtle waveform animations */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.4);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.7);
+    }
+
+    @keyframes wave {
+      0%, 100% { transform: scaleY(0.35); }
+      50% { transform: scaleY(1); }
+    }
+    .wave-bar {
+      transform-origin: bottom;
+      animation: wave 0.9s ease-in-out infinite;
+    }
+    .wave-bar:nth-child(2) { animation-delay: 0.15s; }
+    .wave-bar:nth-child(3) { animation-delay: 0.3s; }
+    .wave-bar:nth-child(4) { animation-delay: 0.45s; }
+    .wave-bar:nth-child(5) { animation-delay: 0.2s; }
+    .paused-wave .wave-bar {
+      animation-play-state: paused;
+      transform: scaleY(0.3);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200 selection:bg-amber-500/30">
+
+  <!-- Top Podcast Studio Header -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-500 via-orange-500 to-rose-600 flex items-center justify-center text-white shadow-lg shadow-orange-500/20 shrink-0">
+          <!-- Podcast Mic SVG -->
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight">LAMP Tech Study Podcast</h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">
+              7th-Grade Easy + Exam Ready
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Srinivas University BCA • Modules 1 to 4 • Question First → Simple Story → Exam Answer</p>
+        </div>
+      </div>
+
+      <!-- Right Controls: Exam Quiz Mode & Theme Toggle -->
+      <div class="flex items-center gap-2">
+        <button id="examModeBtn" onclick="toggleExamMode()" class="px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 hover:bg-amber-50 dark:hover:bg-slate-700 transition flex items-center gap-1.5" title="Hide answers until spoken or clicked so you can test yourself">
+          <span id="examModeDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+          <span>Self-Test Mode</span>
+        </button>
+
+        <button onclick="toggleTheme()" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition" aria-label="Toggle Theme" title="Toggle Light/Dark Theme">
+          <svg id="sunIcon" class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="5" />
+            <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
+          </svg>
+          <svg id="moonIcon" class="w-4 h-4 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Module Episode Selector Bar -->
+    <div class="max-w-5xl mx-auto px-4 pb-3">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="moduleTabs">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Study Area -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 pt-4 pb-52">
+    
+    <!-- Filter & Search Bar -->
+    <div class="bg-white dark:bg-slate-900 rounded-2xl p-3 sm:p-4 border border-slate-200 dark:border-slate-800 shadow-sm mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-1.5" id="typeFilters">
+        <button data-type="all" onclick="setTypeFilter('all')" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-500 text-white shadow-sm">
+          All (40)
+        </button>
+        <button data-type="1mark" onclick="setTypeFilter('1mark')" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">
+          1-Mark Rapid Fire (20)
+        </button>
+        <button data-type="3mark" onclick="setTypeFilter('3mark')" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">
+          3-Mark Short (10)
+        </button>
+        <button data-type="5mark" onclick="setTypeFilter('5mark')" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">
+          5-Mark Long (10)
+        </button>
+      </div>
+
+      <div class="relative w-full sm:w-64">
+        <input id="searchInput" type="text" oninput="handleSearch()" placeholder="Search topic (e.g., kernel, chmod)..." class="w-full pl-9 pr-3 py-1.5 text-xs rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-amber-500 focus:bg-white dark:focus:bg-slate-900 outline-none transition" />
+        <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="8" />
+          <path d="M21 21l-4.35-4.35" />
+        </svg>
+      </div>
+    </div>
+
+    <!-- Episode Intro Banner -->
+    <div id="episodeBanner" class="rounded-2xl bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 dark:from-slate-900 dark:via-indigo-950/60 dark:to-slate-900 text-white p-4 sm:p-5 mb-5 border border-slate-800 shadow-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2 text-amber-400 text-xs font-bold uppercase tracking-wider mb-1">
+          <span>🎧 Now Studying Episode</span>
+          <span id="episodeProgressBadge" class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300">Q1 of 40</span>
+        </div>
+        <h2 id="episodeTitle" class="text-lg sm:text-xl font-bold">Module 1: Linux Operating System</h2>
+        <p id="episodeDesc" class="text-xs sm:text-sm text-slate-300 mt-1">
+          Learn how Linux works like a school principal (Kernel), silent night-guards (Daemons), and secret room locks (chmod permissions).
+        </p>
+      </div>
+      <button onclick="playFromBeginning()" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm shadow-lg shadow-amber-500/25 transition shrink-0 flex items-center gap-2">
+        <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        <span>Play Full Episode</span>
+      </button>
+    </div>
+
+    <!-- Questions & Podcast Script Feed -->
+    <div id="cardsContainer" class="space-y-4">
+      <!-- Populated dynamically by JS -->
+    </div>
+  </main>
+
+  <!-- Fixed Bottom Audiobook / Podcast Console -->
+  <footer class="fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-lg border-t border-slate-200 dark:border-slate-800 shadow-2xl">
+    <div class="max-w-5xl mx-auto px-4 py-3">
+      
+      <!-- Top Row: Live Caption / Now Speaking Ticker & Progress -->
+      <div class="flex items-center justify-between gap-3 mb-2">
+        <div class="flex items-center gap-2.5 min-w-0 flex-1">
+          <!-- Animated Equalizer -->
+          <div id="waveform" class="paused-wave flex items-end gap-0.5 h-4 w-5 shrink-0">
+            <span class="wave-bar w-1 h-full bg-amber-500 rounded-full"></span>
+            <span class="wave-bar w-1 h-full bg-orange-500 rounded-full"></span>
+            <span class="wave-bar w-1 h-full bg-amber-500 rounded-full"></span>
+            <span class="wave-bar w-1 h-full bg-rose-500 rounded-full"></span>
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2">
+              <span id="nowPlayingTag" class="text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 shrink-0">Ready to Play</span>
+              <span id="nowPlayingQTitle" class="text-xs font-semibold truncate text-slate-800 dark:text-slate-200">Select Play or tap any question card</span>
+            </div>
+            <p id="liveSubtitle" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+              Tip: Press Spacebar to Play/Pause, or use -5s / +5s to rewind and skip!
+            </p>
+          </div>
+        </div>
+
+        <!-- Speed & Voice Controls -->
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="speedBtn" onclick="cycleSpeed()" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition" title="Change Narrator Speed">
+            1.0x
+          </button>
+          <select id="voiceSelect" onchange="changeVoice()" class="max-w-[115px] sm:max-w-[165px] px-2 py-1.5 rounded-lg text-xs bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-transparent focus:border-amber-500 outline-none truncate" title="Choose Narrator Voice">
+            <option value="">Default Voice</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="w-full bg-slate-200 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden mb-3 cursor-pointer" onclick="seekByBar(event)" title="Click to jump through current question">
+        <div id="chunkProgressBar" class="bg-gradient-to-r from-amber-500 to-rose-500 h-full w-0 transition-all duration-300"></div>
+      </div>
+
+      <!-- Main Transport Controls: Prev Q | -5s | PLAY/PAUSE | +5s | Next Q -->
+      <div class="flex items-center justify-center gap-2 sm:gap-5">
+        
+        <!-- Previous Question -->
+        <button onclick="prevQuestion()" class="p-2.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition flex flex-col items-center" title="Previous Question">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 19l-7-7 7-7m8 14l-7-7 7-7" />
+          </svg>
+          <span class="text-[10px] font-medium mt-0.5 hidden sm:block">Prev Q</span>
+        </button>
+
+        <!-- Skip Back 5 Seconds (-5s) -->
+        <button onclick="skipSeconds(-5)" class="px-3 py-2 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-amber-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 transition flex items-center gap-1.5 font-bold text-xs shadow-sm active:scale-95" title="Rewind 5 Seconds (Left Arrow)">
+          <svg class="w-5 h-5 text-amber-600 dark:text-amber-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12.066 11.2a1 1 0 000 1.6l5.334 4A1 1 0 0019 16V8a1 1 0 00-1.6-.8l-5.333 4zM4.066 11.2a1 1 0 000 1.6l5.334 4A1 1 0 0011 16V8a1 1 0 00-1.6-.8l-5.334 4z" />
+          </svg>
+          <span>-5s</span>
+        </button>
+
+        <!-- Big Play / Pause Button -->
+        <button id="playPauseBtn" onclick="togglePlayPause()" class="w-14 h-14 rounded-full bg-gradient-to-br from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-white shadow-lg shadow-orange-500/30 flex items-center justify-center transition transform active:scale-95" title="Play / Pause (Spacebar)">
+          <svg id="playIcon" class="w-7 h-7 fill-current ml-0.5" viewBox="0 0 24 24">
+            <path d="M8 5v14l11-7z" />
+          </svg>
+          <svg id="pauseIcon" class="w-7 h-7 fill-current hidden" viewBox="0 0 24 24">
+            <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+          </svg>
+        </button>
+
+        <!-- Skip Forward 5 Seconds (+5s) -->
+        <button onclick="skipSeconds(5)" class="px-3 py-2 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-amber-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 transition flex items-center gap-1.5 font-bold text-xs shadow-sm active:scale-95" title="Forward 5 Seconds (Right Arrow)">
+          <span>+5s</span>
+          <svg class="w-5 h-5 text-amber-600 dark:text-amber-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11.933 12.8a1 1 0 000-1.6L6.6 7.2A1 1 0 005 8v8a1 1 0 001.6.8l5.333-4zM19.933 12.8a1 1 0 000-1.6l-5.333-4A1 1 0 0013 8v8a1 1 0 001.6.8l5.333-4z" />
+          </svg>
+        </button>
+
+        <!-- Next Question -->
+        <button onclick="nextQuestion()" class="p-2.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition flex flex-col items-center" title="Next Question">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 5l7 7-7 7M5 5l7 7-7 7" />
+          </svg>
+          <span class="text-[10px] font-medium mt-0.5 hidden sm:block">Next Q</span>
+        </button>
+
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast Message Box (No alert() used!) -->
+  <div id="toastBox" class="fixed top-20 right-4 z-50 pointer-events-none opacity-0 transition-opacity duration-300 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-xl border border-slate-700">
+    Message
+  </div>
+
+  <script>
+    // =========================================================================
+    // COMPLETE DATASET: MODULES 1, 2, 3, AND 4 FROM SRINIVAS UNIVERSITY PDF
+    // Every question follows:
+    // 1. Exam Question
+    // 2. 7th-Grade Simple Analogy ("Think of it like...")
+    // 3. Exact Exam Answer (Ready to write in exam)
+    // =========================================================================
+    const MODULES_DATA = {
+      1: {
+        id: 1,
+        shortTitle: "Module 1",
+        title: "Module 1: Linux Operating System",
+        subtitle: "Kernel, Shell, Daemons, Permissions & File Hierarchy",
+        description: "Understand Linux like a school! The Kernel is the Principal, Daemons are silent night-guards, and chmod numbers are room locks.",
+        questions: [
+          // 1-MARK OBJECTIVE (Q1 - Q20)
+          {
+            num: "Q1",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "What is the full form of NET in Operating systems?",
+            analogy: "Think of NET like the telephone wires and Wi-Fi antennas of your computer school—it lets your computer talk to other computers on the internet.",
+            examAnswer: "Answer: b) Network Interface",
+            code: ""
+          },
+          {
+            num: "Q2",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "What is the full form of VFS in operating systems?",
+            analogy: "Think of VFS (Virtual File System) like a universal translator. Whether a file is on a pen drive, hard disk, or CD, VFS lets Linux read them all the exact same way.",
+            examAnswer: "Answer: a) Virtual File System",
+            code: ""
+          },
+          {
+            num: "Q3",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "What is the full form of IPC used in operating systems?",
+            analogy: "Think of IPC (Inter-Process Communication) like passing notes between two students in class so two running programs can share information.",
+            examAnswer: "Answer: a) Inter-Process Communication",
+            code: ""
+          },
+          {
+            num: "Q4",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "What does a process scheduler manage in an operating system?",
+            analogy: "The CPU is like one playground swing, and programs are kids waiting in line. The Process Scheduler is the teacher who decides who gets CPU turns and for how long.",
+            examAnswer: "Answer: d) CPU access for processes",
+            code: ""
+          },
+          {
+            num: "Q5",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "What is the full form of PID in process management?",
+            analogy: "Just like every student in school gets a unique Roll Number, every running program in Linux gets a unique ID called PID.",
+            examAnswer: "Answer: a) Process Identification Number",
+            code: ""
+          },
+          {
+            num: "Q6",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "Which directory contains special device files in Linux?",
+            analogy: "In Linux, /dev stands for 'devices'. It's like the hardware cupboard where your keyboard, mouse, and hard drive are listed as files.",
+            examAnswer: "Answer: c) /dev",
+            code: ""
+          },
+          {
+            num: "Q7",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "Which Linux command is used to list the contents of a directory?",
+            analogy: "'ls' is short for 'list'. Typing ls is like opening a folder and looking at all the books inside.",
+            examAnswer: "Answer: c) ls",
+            code: ""
+          },
+          {
+            num: "Q8",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "Which Linux command is used to list currently running processes?",
+            analogy: "'ps' stands for 'process status'. It's like taking attendance to see which programs are currently awake and running.",
+            examAnswer: "Answer: a) ps (Ps)",
+            code: ""
+          },
+          {
+            num: "Q9",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "What is the core component of the Linux operating system that manages system resources?",
+            analogy: "The Kernel is the brain and boss of Linux—just like the Principal who controls the classrooms, teachers, and bells.",
+            examAnswer: "Answer: b) Kernel",
+            code: ""
+          },
+          {
+            num: "Q10",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "What is a daemon in the Linux operating system?",
+            analogy: "A daemon is like a silent night-watchman or air conditioner. It runs quietly in the background without you clicking anything.",
+            examAnswer: "Answer: a) A background service or process",
+            code: ""
+          },
+          {
+            num: "Q11",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "Predict how many IP addresses are required if 10 IP-based virtual hosts are configured.",
+            analogy: "In IP-based hosting, every website needs its own separate house number (IP address). So 10 websites need 10 IP addresses.",
+            examAnswer: "Answer: c) 10",
+            code: ""
+          },
+          {
+            num: "Q12",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "If a Linux service continues running in the background without direct user interaction, what Linux concept is being used?",
+            analogy: "Whenever you see 'running in the background without user interaction', remember the silent helper: Daemon!",
+            examAnswer: "Answer: b) Daemon",
+            code: ""
+          },
+          {
+            num: "Q13",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "How would you check the memory usage details of a Linux system using the kernel-provided filesystem?",
+            analogy: "The /proc folder shows live brain stats of Linux. Inside it, 'meminfo' is the live scoreboard of RAM memory.",
+            examAnswer: "Answer: b) /proc/meminfo",
+            code: ""
+          },
+          {
+            num: "Q14",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "Which command would you use to give full permission only to the owner of a file?",
+            analogy: "In Linux permissions, 7 means full power (Read 4 + Write 2 + Execute 1 = 7), and 0 means zero access. So 700 gives full power to Owner and zero to everyone else.",
+            examAnswer: "Answer: c) chmod 700 filename",
+            code: ""
+          },
+          {
+            num: "Q15",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "What would happen if a user-space application directly accessed kernel-space memory?",
+            analogy: "Kernel space is the VIP control room. If a regular game or app barges into the control room and touches wires, the whole computer crashes!",
+            examAnswer: "Answer: c) It could cause a system crash or instability",
+            code: ""
+          },
+          {
+            num: "Q16",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "Which system call would you use to inspect and debug the internal state of a running process?",
+            analogy: "'ptrace' stands for 'process trace'. It's like a magnifying glass for programmers to peek inside a running program and fix bugs.",
+            examAnswer: "Answer: c) ptrace()",
+            code: ""
+          },
+          {
+            num: "Q17",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "How would you use the chmod command to allow only the owner to read and write a file?",
+            analogy: "Read = 4 and Write = 2. Add them together: 4 + 2 = 6. So 600 means Owner can read and write, and nobody else can touch it.",
+            examAnswer: "Answer: c) chmod 600 filename",
+            code: ""
+          },
+          {
+            num: "Q18",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "How would you check the permissions of a file or directory in Linux?",
+            analogy: "'ls -l' means 'long listing'. It shows the full report card of every file, including who owns it and its permissions.",
+            examAnswer: "Answer: b) ls -l filename/directory",
+            code: ""
+          },
+          {
+            num: "Q19",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "What would happen if you set a file's permission to 777?",
+            analogy: "777 unlocks every door! Owner gets 7, Group gets 7, and Others get 7—meaning literally everyone can read, edit, and run the file.",
+            examAnswer: "Answer: c) Everyone can read, write, and execute the file",
+            code: ""
+          },
+          {
+            num: "Q20",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "What character would you use to continue a Linux configuration directive onto the next line?",
+            analogy: "The backslash (\\) at the end of a line tells Linux: 'Hold on, I'm not finished yet—keep reading on the next line!'",
+            examAnswer: "Answer: c) \\ (Backslash)",
+            code: ""
+          },
+
+          // 3-MARK SHORT ANSWERS (Q21 - Q30)
+          {
+            num: "Q21",
+            type: "3mark",
+            marks: "3 Marks Short",
+            question: "Define the permission string -rwxrw-r-- in Linux.",
+            analogy: "Split the 10 letters into 4 pieces: the first symbol tells what it is (- means normal file). The next 3 are for the Owner (rwx = full power), next 3 for the Group (rw- = read & write), and last 3 for Everyone else (r-- = read only).",
+            examAnswer: "-rwxrw-r-- represents file type and permissions:\n• - → Regular file\n• rwx → Owner has read, write, and execute permissions.\n• rw- → Group has read and write permissions.\n• r-- → Others have only read permission.",
+            code: ""
+          },
+          {
+            num: "Q22",
+            type: "3mark",
+            marks: "3 Marks Short",
+            question: "Define the three categories of users in Linux file permissions and their roles.",
+            analogy: "Think of a secret diary: 'Owner' is you who wrote it; 'Group' is your close friends who share a club; 'Others' is every other kid in the school.",
+            examAnswer: "The three categories of users in Linux file permissions are:\n• Owner (User): The user who owns or created the file.\n• Group: A collection of users who share common access permissions to the file.\n• Others: All users who are neither the owner nor members of the file's group.",
+            code: ""
+          },
+          {
+            num: "Q23",
+            type: "3mark",
+            marks: "3 Marks Short",
+            question: "List and define three types of processes in Linux.",
+            analogy: "1. Interactive = playing a video game where you press buttons. 2. Batch = putting 10 clothes in a washing machine queue to wash automatically. 3. Daemon = the refrigerator running silently in the kitchen.",
+            examAnswer: "• Interactive Process: A process that runs directly in response to user commands or interaction.\n• Batch Process: A process that runs a set of tasks automatically from a queue without direct user interaction.\n• Daemon: A background process that runs continuously or waits for requests to provide services to the system or users.",
+            code: ""
+          },
+          {
+            num: "Q24",
+            type: "3mark",
+            marks: "3 Marks Short",
+            question: "Describe the role of the /proc filesystem in Linux.",
+            analogy: "/proc is a magical virtual window into the computer's brain. It doesn't sit on your hard drive; it shows live CPU, RAM, and running program stats right now.",
+            examAnswer: "• The /proc filesystem provides dynamic information about the system and running processes.\n• It contains information about memory usage, CPU/system status, network statistics, and individual processes.\n• Each running process has a directory named after its PID.",
+            code: ""
+          },
+          {
+            num: "Q25",
+            type: "3mark",
+            marks: "3 Marks Short",
+            question: "Define the significance of Read, Write, and Execute permissions in Linux.",
+            analogy: "Read (r) = looking at a page. Write (w) = erasing or writing on the page. Execute (x) = running a program or walking inside a folder.",
+            examAnswer: "• Read (r): Allows a user to view or read the contents of a file. For a directory, it allows listing its contents.\n• Write (w): Allows a user to modify or change the contents of a file. For a directory, it allows creating, deleting, or renaming files.\n• Execute (x): Allows a user to run a file as a program. For a directory, it allows entering or accessing the directory.",
+            code: ""
+          },
+          {
+            num: "Q26",
+            type: "3mark",
+            marks: "3 Marks Short",
+            question: "Describe the two distinct regions of system memory in Linux.",
+            analogy: "Imagine a restaurant: 'User Space' is the dining room where customers sit safely. 'Kernel Space' is the hot kitchen where only trained chefs (the Kernel) touch the stove.",
+            examAnswer: "• User Space: Memory area where user applications and processes run. User programs have limited access to system resources.\n• Kernel Space: Memory area where the Linux kernel runs and manages system resources. User programs access kernel services through system calls.",
+            code: ""
+          },
+          {
+            num: "Q27",
+            type: "3mark",
+            marks: "3 Marks Short",
+            question: "List and explain any six common Linux file system commands.",
+            analogy: "These are your 6 everyday magic spells in Linux: ls (look), pwd (where am I?), cd (walk to folder), mkdir (make folder), cp (copy), and rm (remove/trash).",
+            examAnswer: "• ls: Lists directory contents\n• pwd: Displays the current working directory\n• cd: Changes the current directory\n• mkdir: Creates a new directory\n• cp: Copies files or directories\n• rm: Removes files or directories",
+            code: ""
+          },
+          {
+            num: "Q28",
+            type: "3mark",
+            marks: "3 Marks Short",
+            question: "Define a Linux kernel and state its main role.",
+            analogy: "The Kernel is the translator between your apps and physical hardware like RAM and CPU—like a traffic cop directing cars smoothly.",
+            examAnswer: "• The Linux kernel is the core part of the operating system.\n• It acts as an interface between hardware and software.\n• Its main role is to manage system resources such as the CPU, memory, and hardware devices, and provide essential services to user applications.",
+            code: ""
+          },
+          {
+            num: "Q29",
+            type: "3mark",
+            marks: "3 Marks Short",
+            question: "Define a system call in Linux.",
+            analogy: "Since regular apps aren't allowed to touch hardware directly, a System Call is like raising your hand in class to politely ask the teacher (Kernel) to open a file or print something.",
+            examAnswer: "• A system call is a request made by a user program to the Linux kernel for a service.\n• It acts as an interface between user applications and the kernel.\n• Examples include process creation, file operations, and input/output operations.",
+            code: ""
+          },
+          {
+            num: "Q30",
+            type: "3mark",
+            marks: "3 Marks Short",
+            question: "Define resource management in Linux.",
+            analogy: "Resource management is like a fair parent sharing pizza slices (CPU, RAM, disk space) among hungry kids (programs) so nobody starves or crashes.",
+            examAnswer: "• Resource management is the process of controlling and allocating system resources such as the CPU, memory, storage, and hardware devices.\n• Linux allocates these resources to processes and users efficiently to ensure proper system operation.\n• It helps processes share system resources properly.",
+            code: ""
+          },
+
+          // 5-MARK LONG ANSWERS (Q31 - Q40)
+          {
+            num: "Q31",
+            type: "5mark",
+            marks: "5 Marks Long",
+            question: "List and define different types of file system permissions in Linux.",
+            analogy: "Every file and folder has 3 switches: Read (look inside), Write (edit or delete), and Execute (run or enter). And we set them for Owner, Group, and Others.",
+            examAnswer: "Linux provides three basic file system permissions:\n1. Read (r):\n• For a file: Allows the user to view its contents.\n• For a directory: Allows the user to list its contents.\n2. Write (w):\n• For a file: Allows the user to modify its contents.\n• For a directory: Allows the user to add, delete, or rename files.\n3. Execute (x):\n• For a file: Allows the user to run the file or program.\n• For a directory: Allows the user to enter the directory and access its contents.\n\nPermissions are assigned to three categories of users: Owner, Group, and Others. They can be viewed using the ls -l command.\nExample: -rw-r--r-- (- Regular file, rw- Owner can read/write, r-- Group can read, r-- Others can read).",
+            code: ""
+          },
+          {
+            num: "Q32",
+            type: "5mark",
+            marks: "5 Marks Long",
+            question: "Describe the different permission settings for a directory in Linux.",
+            analogy: "Remember the magic math: Read = 4, Write = 2, Execute = 1. Add them up! 7 = full access, 5 = read + enter, 6 = read + write, 0 = locked out.",
+            examAnswer: "The chmod command is used to control access permissions for directories. Common permission settings are:\n• 777 (rwxrwxrwx): No restrictions. Owner, group, and others have read, write, and execute permissions.\n• 755 (rwxr-xr-x): Owner has full permissions; group and others can read and execute.\n• 700 (rwx------): Only the owner has read, write, and execute permissions.\n• 666 (rw-rw-rw-): All users can read and write.\n• 644 (rw-r--r--): Owner can read and write; group and others can only read.\n• 600 (rw-------): Only the owner can read and write; others have no permissions.",
+            code: "chmod 755 directory_name"
+          },
+          {
+            num: "Q33",
+            type: "5mark",
+            marks: "5 Marks Long",
+            question: "Describe the Architecture of the Linux Operating System.",
+            analogy: "Picture a 4-layer burger from top to bottom: 1. User Apps (top bun—browsers & games), 2. OS Services (shell & libraries), 3. Linux Kernel (the juicy patty doing the real work), 4. Hardware Controllers (bottom bun—CPU, RAM, disk).",
+            examAnswer: "The Linux operating system consists of four major subsystems:\n1. User Applications: Programs used by users to perform tasks, such as word processors, web browsers, and media players.\n2. Operating System Services: Provide essential services to users and applications. Examples include the command shell, windowing system, system libraries, and compilers.\n3. Linux Kernel: The core of the Linux operating system. It manages system resources and controls access to hardware such as the CPU, memory, and devices.\n4. Hardware Controllers: Consists of physical hardware components of the computer, such as the CPU, memory, hard disk, and network devices.",
+            code: "[User Applications] -> [O/S Services] -> [Linux Kernel] -> [Hardware Controllers]"
+          },
+          {
+            num: "Q34",
+            type: "5mark",
+            marks: "5 Marks Long",
+            question: "List the different subsystems of the Linux kernel.",
+            analogy: "The Linux Kernel has 5 helper departments: SCHED (CPU timekeeper), MM (RAM memory manager), VFS (file translator), NET (Wi-Fi/network), and IPC (program chat).",
+            examAnswer: "The Linux kernel is composed of five main subsystems:\n1. Process Scheduler (SCHED): Controls the access of processes to the CPU and ensures fair CPU time for different processes.\n2. Memory Manager (MM): Manages the main memory and allows multiple processes to safely share memory. It also supports virtual memory.\n3. Virtual File System (VFS): Provides a common interface for accessing different file systems and hardware devices.\n4. Network Interface (NET): Provides support for network communication and different networking hardware.\n5. Inter-Process Communication (IPC): Provides mechanisms for communication between processes running on the same Linux system.",
+            code: ""
+          },
+          {
+            num: "Q35",
+            type: "5mark",
+            marks: "5 Marks Long",
+            question: "List and explain the different types of files supported by the Linux file system.",
+            analogy: "Linux has a famous motto: 'Everything is a file!' Even your printer, folders, shortcuts, and chat pipes between programs are treated like files.",
+            examAnswer: "In Linux, 'Everything is a file.' The main types of files are:\n1. Regular Files: Contain normal data. Examples: text files, images, executable programs, and documents.\n2. Directories: A special file that contains a list of other files and directories. Example: /home, /etc, /var.\n3. Special Files: Represent hardware devices and are mainly found in the /dev directory (e.g., keyboard, hard disk, printer).\n4. Links: Allow a file or directory to be accessed from multiple locations in the file system (act as another reference/shortcut).\n5. Sockets: Special files used for communication between processes.\n6. Named Pipes: Allow processes to communicate with each other by transferring data from one process to another.",
+            code: ""
+          },
+          {
+            num: "Q36",
+            type: "5mark",
+            marks: "5 Marks Long",
+            question: "Explain the role of the Linux kernel in an operating system.",
+            analogy: "The Kernel is like the school principal + security guard + resource manager all rolled into one—keeping apps safe from crashing each other while talking to hardware.",
+            examAnswer: "The Linux kernel is the core component of the operating system. It acts as a bridge between user applications and computer hardware. Its main roles include:\n• Managing CPU and memory resources.\n• Managing processes and their execution.\n• Controlling hardware devices through device drivers.\n• Managing files and file systems.\n• Providing system calls for communication between user applications and the kernel.\n• Maintaining security and protection between user space and kernel space.",
+            code: ""
+          },
+          {
+            num: "Q37",
+            type: "5mark",
+            marks: "5 Marks Long",
+            question: "Explain the difference between user space and kernel space in Linux.",
+            analogy: "User Space is the safe playground where normal apps run with rules. Kernel Space is the guarded engine room with direct keys to hardware.",
+            examAnswer: "Differences between User Space and Kernel Space:\n• Location: User Space is where user applications run; Kernel Space is where the Linux kernel runs.\n• Hardware Access: User Space has limited access to hardware; Kernel Space has direct access to hardware and system resources.\n• Memory Protection: User programs cannot directly access kernel memory; Kernel handles system calls and manages hardware.\n• Communication: User programs talk to the kernel using system calls.\n• Examples: User Space has browsers and text editors; Kernel Space has kernel code and device drivers.",
+            code: ""
+          },
+          {
+            num: "Q38",
+            type: "5mark",
+            marks: "5 Marks Long",
+            question: "Explain the Linux file system hierarchy.",
+            analogy: "Think of Linux folders like an upside-down tree! The root '/' is at the top, and branches hang down: /home is bedrooms, /bin is tools, /etc is rulebooks, and /tmp is the scratchpad.",
+            examAnswer: "The Linux file system is organized in a hierarchical structure starting from the root directory (/):\n• /bin - Contains essential commands used by users and the system.\n• /boot - Contains files required for booting the Linux operating system.\n• /dev - Contains special files that represent hardware devices.\n• /etc - Contains system configuration files.\n• /home - Contains the personal directories and files of users.\n• /proc - Provides information about running processes and system information.\n• /tmp - Stores temporary files.\n• /var - Contains variable data such as log files, caches, and spool files.",
+            code: ""
+          },
+          {
+            num: "Q39",
+            type: "5mark",
+            marks: "5 Marks Long",
+            question: "Explain the main features of the Linux Operating System.",
+            analogy: "Why do people love Linux? It's free to inspect (Open Source), many people can use it at once (Multiuser), it juggles many tasks (Multitasking), and it rarely crashes!",
+            examAnswer: "Important features of Linux:\n• Open Source: Source code is freely available and can be studied, modified, and distributed.\n• Multiuser: Multiple users can use the system and access its resources simultaneously.\n• Multitasking: Multiple processes can run simultaneously.\n• Portable: Can run on different types of hardware and computer systems.\n• Secure: Provides user authentication, file permissions, and access control.\n• Stable and Reliable: Can run for long periods with fewer system crashes.\n• Networking Support: Strong support for network communication and services.\n• Hierarchical File System: Tree-like structure starting from root (/).",
+            code: ""
+          },
+          {
+            num: "Q40",
+            type: "5mark",
+            marks: "5 Marks Long",
+            question: "Explain the difference between a process and a daemon in Linux.",
+            analogy: "A regular Process is like opening Calculator, adding two numbers, and closing it. A Daemon is like a security camera that turns on at boot and watches quietly forever.",
+            examAnswer: "A process is a program currently running, whereas a daemon is a special background service process:\n• Execution: Process may run in foreground or background; Daemon runs in the background.\n• Interaction: Process may require user interaction; Daemon does not require direct user interaction.\n• Purpose: Process performs a particular task; Daemon provides a continuous service.\n• Startup: Process starts when a user runs a program; Daemon starts automatically during system boot.\n• Lifespan: Process terminates after completing its task; Daemon continues running until stopped.",
+            code: ""
+          }
+        ]
+      },
+
+      2: {
+        id: 2,
+        shortTitle: "Module 2",
+        title: "Module 2: Apache Web Server",
+        subtitle: "Web Hosting, Virtual Hosts, .htaccess, Logs, CGI & SSL",
+        description: "Think of Apache as a friendly restaurant waiter! When your browser orders a webpage, Apache fetches it from the kitchen and serves it.",
+        questions: [
+          // 1-MARK OBJECTIVE (Q1 - Q20)
+          {
+            num: "Q1",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "What is Apache?",
+            analogy: "Apache is the digital waiter of the internet—it receives requests from your web browser and serves back webpages.",
+            examAnswer: "Answer: c) A web server",
+            code: ""
+          },
+          {
+            num: "Q2",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "Which command installs Apache on Ubuntu/Debian?",
+            analogy: "On Ubuntu, 'apt' is the app store command, and Apache's package name is 'apache2'.",
+            examAnswer: "Answer: d) apt install apache2",
+            code: ""
+          },
+          {
+            num: "Q3",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "What is the default port number used by Apache for HTTP?",
+            analogy: "Port numbers are like apartment door numbers on a server. Door 80 is the standard front door for normal HTTP websites.",
+            examAnswer: "Answer: b) 80",
+            code: ""
+          },
+          {
+            num: "Q4",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "Which file contains Apache error logs in Ubuntu?",
+            analogy: "Whenever Apache trips or finds a broken webpage, it writes the complaint inside 'error.log'.",
+            examAnswer: "Answer: d) error.log",
+            code: ""
+          },
+          {
+            num: "Q5",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "Which Apache directive specifies the main directory where website files are stored?",
+            analogy: "DocumentRoot is the main treasure chest folder (usually /var/www/html) where your HTML pages live.",
+            examAnswer: "Answer: c) DocumentRoot",
+            code: ""
+          },
+          {
+            num: "Q6",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "Which Apache option is used to disable directory listing?",
+            analogy: "The minus sign (-) in 'Options -Indexes' turns OFF the list of files so strangers can't snoop around a folder.",
+            examAnswer: "Answer: b) Options -Indexes",
+            code: ""
+          },
+          {
+            num: "Q7",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "Which file is used for directory-level Apache configuration without root access?",
+            analogy: ".htaccess is like a sticky note placed inside a single folder with custom rules just for that folder!",
+            examAnswer: "Answer: c) .htaccess",
+            code: ""
+          },
+          {
+            num: "Q8",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "Which Apache module is used to enable CGI functionality?",
+            analogy: "Apache modules start with 'mod_'. To turn on CGI scripts, you load 'mod_cgi'.",
+            examAnswer: "Answer: d) mod_cgi",
+            code: ""
+          },
+          {
+            num: "Q9",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "Which type of virtual hosting allows multiple websites to use a single IP address?",
+            analogy: "Name-based virtual hosting is like one apartment building (1 IP address) with many family names on the mailbox!",
+            examAnswer: "Answer: b) Name-based virtual hosting",
+            code: ""
+          },
+          {
+            num: "Q10",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "Which command is used to restart Apache on Ubuntu?",
+            analogy: "Whenever you change Apache settings, you tell Ubuntu's service manager (systemctl) to restart apache2.",
+            examAnswer: "Answer: c) systemctl restart apache2",
+            code: ""
+          },
+          {
+            num: "Q11",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "Why is Apache called a modular web server?",
+            analogy: "Apache is like LEGO bricks! You start with a basic server and snap on extra modules (like SSL or PHP) whenever you need new powers.",
+            examAnswer: "Answer: b) Its functionality can be extended using separate modules",
+            code: ""
+          },
+          {
+            num: "Q12",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "Why is SSL used in Apache?",
+            analogy: "SSL puts your messages inside a locked armored truck (encryption) so hackers can't read your passwords on the internet.",
+            examAnswer: "Answer: a) To encrypt data",
+            code: ""
+          },
+          {
+            num: "Q13",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "What is the main purpose of Apache access logs?",
+            analogy: "The Access Log is the visitor sign-in book at the front gate—recording every person who visited your website and what page they asked for.",
+            examAnswer: "Answer: a) To record client requests",
+            code: ""
+          },
+          {
+            num: "Q14",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "Why is name-based virtual hosting useful?",
+            analogy: "IP addresses cost money! Name-based hosting saves money by letting dozens of websites share just one IP address.",
+            examAnswer: "Answer: a) It allows multiple websites to share one IP address",
+            code: ""
+          },
+          {
+            num: "Q15",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "What is the main purpose of Server Side Includes (SSI)?",
+            analogy: "SSI lets you paste reusable parts—like a standard website header or footer—into HTML pages automatically.",
+            examAnswer: "Answer: a) To include dynamic content in HTML pages",
+            code: ""
+          },
+          {
+            num: "Q16",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "Why are Apache GUI tools useful?",
+            analogy: "Instead of typing scary text commands, GUI tools give you friendly buttons and menus to manage Apache easily.",
+            examAnswer: "Answer: a) They make Apache management easier",
+            code: ""
+          },
+          {
+            num: "Q17",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "Why is ErrorLog useful in Apache?",
+            analogy: "ErrorLog is Apache's diary of mistakes—it tells you what went wrong so you can fix broken links or server bugs.",
+            examAnswer: "Answer: a) It records server errors",
+            code: ""
+          },
+          {
+            num: "Q18",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "What is the purpose of the ServerName directive?",
+            analogy: "ServerName is the official nameplate on the front door—telling Apache its domain name like www.example.com.",
+            examAnswer: "Answer: a) It identifies the server's domain name",
+            code: ""
+          },
+          {
+            num: "Q19",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "Why is a <Directory> block used in Apache?",
+            analogy: "A <Directory> block puts a fence around one specific folder so you can set special rules just for that folder.",
+            examAnswer: "Answer: a) To apply rules to a specific directory",
+            code: ""
+          },
+          {
+            num: "Q20",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "What is the purpose of Apache authentication?",
+            analogy: "Authentication is the security guard checking your ID card (username and password) before letting you enter a VIP webpage.",
+            examAnswer: "Answer: a) To verify a user's identity",
+            code: ""
+          },
+
+          // 3-MARK SHORT ANSWERS (Q21 - Q30)
+          {
+            num: "Q21",
+            type: "3mark",
+            marks: "3 Marks Short",
+            question: "Explain what is Apache and what type of software it is.",
+            analogy: "Apache is free, open-source web server software. When you type a website address, Apache grabs the HTML or PHP files and sends them to your browser.",
+            examAnswer: "• Apache is an open-source web server software used to host and serve websites.\n• It receives requests from web browsers and sends the required web pages to them.\n• It supports HTML, PHP, CGI, and other web technologies.",
+            code: ""
+          },
+          {
+            num: "Q22",
+            type: "3mark",
+            marks: "3 Marks Short",
+            question: "Illustrate the purpose of the .htaccess file.",
+            analogy: "If you don't own the whole server building, .htaccess lets you decorate and lock your own room (folder) without touching the main building rules.",
+            examAnswer: "• .htaccess is a configuration file used in Apache for a specific directory or folder.\n• It allows users to change Apache settings without modifying the main configuration file.\n• It can be used for URL redirection, controlling access, and enabling/disabling directory listing.",
+            code: ""
+          },
+          {
+            num: "Q23",
+            type: "3mark",
+            marks: "3 Marks Short",
+            question: "What does the Options -Indexes directive do in Apache?",
+            analogy: "If a folder doesn't have a welcome page (index.html), Apache normally shows a list of all secret files inside. 'Options -Indexes' slams the door shut with a '403 Forbidden' sign!",
+            examAnswer: "• Options -Indexes disables directory listing in Apache.\n• If a folder does not contain an index file such as index.html, Apache will not show the list of files.\n• Instead, it will display a 403 Forbidden error, helping to prevent users from viewing files in that directory.",
+            code: ""
+          },
+          {
+            num: "Q24",
+            type: "3mark",
+            marks: "3 Marks Short",
+            question: "Summarize the Apache installation process on Ubuntu.",
+            analogy: "Three easy steps: 1. Refresh your app list (apt update), 2. Install Apache (apt install apache2), 3. Turn the engine on (systemctl start apache2).",
+            examAnswer: "Apache can be installed on Ubuntu using the following commands:\n1. sudo apt update\n2. sudo apt install apache2\nAfter installation, Apache can be started using:\n3. sudo systemctl start apache2",
+            code: "sudo apt update\nsudo apt install apache2\nsudo systemctl start apache2"
+          },
+          {
+            num: "Q25",
+            type: "3mark",
+            marks: "3 Marks Short",
+            question: "Describe what MIME types do in Apache.",
+            analogy: "MIME types are food labels on packages! When Apache sends a file, it sticks a label like 'text/html' or 'image/jpeg' so your browser knows whether to show a picture or download a PDF.",
+            examAnswer: "MIME types tell the browser what type of content Apache is sending.\nExamples:\n• HTML → text/html\n• JPEG → image/jpeg\n• PDF → application/pdf\nThey help the browser decide whether to display, download, or handle the file.",
+            code: ""
+          },
+          {
+            num: "Q26",
+            type: "3mark",
+            marks: "3 Marks Short",
+            question: "Explain the purpose of Apache access and error logs.",
+            analogy: "Apache keeps two notebooks: the Guestbook (Access Log) tracks every visitor, and the Trouble Book (Error Log) records every crash or missing page.",
+            examAnswer: "Apache maintains log files to record server activities and problems:\n• Access Log: Records requests made to the server.\n• Error Log: Records errors and problems encountered by Apache.\nThese logs are useful for monitoring and troubleshooting the web server.",
+            code: ""
+          },
+          {
+            num: "Q27",
+            type: "3mark",
+            marks: "3 Marks Short",
+            question: "Explain the concept of virtual hosting.",
+            analogy: "Instead of buying 5 separate computers for 5 websites, Virtual Hosting lets one super-strong Apache server host all 5 websites at the same time!",
+            examAnswer: "Virtual hosting allows one Apache server to host multiple websites on the same machine.\nEach website can have its own:\n• Domain name\n• Document root\n• Configuration\nThus, separate physical servers are not required for every website.",
+            code: ""
+          },
+          {
+            num: "Q28",
+            type: "3mark",
+            marks: "3 Marks Short",
+            question: "Describe name-based virtual hosting.",
+            analogy: "Two websites (site1.com and site2.com) share the exact same IP address. Apache reads the website name on the envelope (Host header) to deliver the right site!",
+            examAnswer: "• Name-based virtual hosting allows multiple websites to use one IP address.\n• Apache identifies the requested website using the domain name in the Host header.\n• For example, the same IP address can host www.site1.com and www.site2.com, and Apache serves the correct website based on the requested domain name.",
+            code: ""
+          },
+          {
+            num: "Q29",
+            type: "3mark",
+            marks: "3 Marks Short",
+            question: "What is the use of DocumentRoot in Apache?",
+            analogy: "DocumentRoot is the home address of your website's files—usually /var/www/html—where Apache looks first when someone visits your site.",
+            examAnswer: "• The DocumentRoot directive defines the main folder where a website's files are stored.\n• Example: DocumentRoot /var/www/html\n• Apache looks inside /var/www/html for the requested web pages and other website content. It acts as the root directory of the website.",
+            code: "DocumentRoot /var/www/html"
+          },
+          {
+            num: "Q30",
+            type: "3mark",
+            marks: "3 Marks Short",
+            question: "Explain what Server Side Includes (SSI) is.",
+            analogy: "Instead of copying and pasting the same top menu onto 50 HTML pages, SSI lets you write it once and snap it into every .shtml page automatically.",
+            examAnswer: "• Server Side Includes (SSI) allows Apache to insert content into HTML pages.\n• It can include files such as headers and footers.\n• It is commonly used with .shtml files.\n• It helps reuse common content across multiple web pages.",
+            code: ""
+          },
+
+          // 5-MARK LONG ANSWERS (Q31 - Q40)
+          {
+            num: "Q31",
+            type: "5mark",
+            marks: "5 Marks Long",
+            question: "Explain the different log files used by Apache in Ubuntu and their roles.",
+            analogy: "Remember both file paths in /var/log/apache2/: error.log catches bugs and broken settings, while access.log tracks every visitor's IP, time, and clicked link.",
+            examAnswer: "Apache mainly uses two important log files in Ubuntu:\n1. Error Log\n• Location: /var/log/apache2/error.log\n• Records errors and problems in Apache.\n• Helps administrators find and solve server problems (such as configuration or permission errors).\n2. Access Log\n• Location: /var/log/apache2/access.log\n• Records requests made to the Apache server.\n• Contains information such as the requested URL, IP address, time, and status code.\n• Helps administrators monitor website activity.",
+            code: ""
+          },
+          {
+            num: "Q32",
+            type: "5mark",
+            marks: "5 Marks Long",
+            question: "Explain three important Apache directives with their usage.",
+            analogy: "Directives are rules in Apache's rulebook: DocumentRoot (where files live), ServerAdmin (who to email when it breaks), and Options -Indexes (hide folder file lists).",
+            examAnswer: "1. DocumentRoot: Defines the main folder where a website's files are stored (e.g., DocumentRoot /var/www/html). Apache looks here for requested web pages.\n2. ServerAdmin: Specifies the email address of the server administrator (e.g., ServerAdmin admin@example.com) to provide contact info.\n3. Options -Indexes: Disables directory listing in Apache. If a folder lacks index.html, Apache shows a 403 Forbidden error instead of listing files.",
+            code: "DocumentRoot /var/www/html\nServerAdmin admin@example.com\nOptions -Indexes"
+          },
+          {
+            num: "Q33",
+            type: "5mark",
+            marks: "5 Marks Long",
+            question: "Explain how Apache handles multiple websites using virtual hosting.",
+            analogy: "Apache has two ways to host multiple sites on one server: Name-based (same IP, different domain names) and IP-based (each website gets its own separate IP address).",
+            examAnswer: "Apache can host multiple websites on the same server using Virtual Hosting. There are two main types:\n1. Name-based Virtual Hosting:\n• Multiple websites use the same IP address.\n• Different domain names are used for each website.\n• Apache identifies the website using the requested domain name (e.g., example.com and test.com share one IP).\n2. IP-based Virtual Hosting:\n• Each website uses a different IP address.\n• Apache identifies the website based on the IP address requested by the user.\nThus, virtual hosting reduces the need for separate physical servers.",
+            code: ""
+          },
+          {
+            num: "Q34",
+            type: "5mark",
+            marks: "5 Marks Long",
+            question: "Explain MIME types and how Apache uses them.",
+            analogy: "MIME stands for Multipurpose Internet Mail Extensions. It's like a shipping tag (Content-Type) attached by Apache so your browser knows how to open text, images, CSS, or PDFs.",
+            examAnswer: "MIME stands for Multipurpose Internet Mail Extensions. MIME types tell the browser what type of content Apache is sending.\nCommon MIME types:\n• .html → text/html\n• .jpg → image/jpeg\n• .css → text/css\n• .pdf → application/pdf\nWhen a user requests a file, Apache identifies its file type and sends the appropriate MIME type to the browser using the Content-Type header, helping the browser correctly display, download, or handle files.",
+            code: ""
+          },
+          {
+            num: "Q35",
+            type: "5mark",
+            marks: "5 Marks Long",
+            question: "Explain the important Apache directives with suitable examples.",
+            analogy: "Here are 7 golden directives to memorize: ServerAdmin, ServerName, DocumentRoot, Listen, Options, AllowOverride, and ErrorLog!",
+            examAnswer: "Apache directives are instructions that control the behavior of the web server:\n• ServerAdmin: Specifies administrator email (ServerAdmin admin@example.com)\n• ServerName: Defines server/domain name (ServerName www.example.com)\n• DocumentRoot: Defines website folder (DocumentRoot /var/www/html)\n• Listen: Specifies the listening port (Listen 80)\n• Options: Controls directory features (Options Indexes)\n• AllowOverride: Controls .htaccess usage (AllowOverride All)\n• ErrorLog: Defines error log location (ErrorLog /var/log/apache2/error.log)",
+            code: ""
+          },
+          {
+            num: "Q36",
+            type: "5mark",
+            marks: "5 Marks Long",
+            question: "Explain the advantages of virtual hosting in Apache.",
+            analogy: "Virtual hosting is like carpooling for websites—it saves hardware, saves electricity, saves money, and makes managing everything from one place super easy.",
+            examAnswer: "Advantages of virtual hosting in Apache:\n1. Multiple websites can use the same server.\n2. It reduces the need for separate physical servers.\n3. It saves cost and hardware resources.\n4. Different websites can have their own domain names and website folders.\n5. It makes managing multiple websites easier from a single server.",
+            code: ""
+          },
+          {
+            num: "Q37",
+            type: "5mark",
+            marks: "5 Marks Long",
+            question: "Explain authentication in Apache.",
+            analogy: "Want a secret club page on your website? Apache asks for a username and password using .htaccess, and checks them against a secret password list called .htpasswd.",
+            examAnswer: "Authentication is the process of checking the identity of a user before giving access to a protected area:\n• Apache commonly uses Basic Authentication.\n• The user is asked for a username and password.\n• Apache checks the credentials, and only valid users can access the protected directory.\n• A .htaccess file can be used to configure password protection.\n• The password information is stored in an .htpasswd file.",
+            code: ""
+          },
+          {
+            num: "Q38",
+            type: "5mark",
+            marks: "5 Marks Long",
+            question: "Explain the main features of Apache Web Server.",
+            analogy: "Apache is popular because it works on both Linux and Windows, hosts multiple sites, locks private pages, runs dynamic scripts, and expands with modules.",
+            examAnswer: "Important features of Apache Web Server:\n• Cross-platform: Supports multiple operating systems such as Linux and Windows.\n• Virtual Hosting: Allows hosting multiple websites on one server.\n• Authentication: Supports password authentication to protect web pages.\n• CGI Support: Supports CGI for generating dynamic web content.\n• Modular Architecture: Supports modules that extend its functionality.",
+            code: ""
+          },
+          {
+            num: "Q39",
+            type: "5mark",
+            marks: "5 Marks Long",
+            question: "Explain the purpose of CGI in Apache.",
+            analogy: "Static HTML is like a printed poster that never changes. CGI (Common Gateway Interface) lets Apache run Python or Perl scripts to create fresh, custom pages on the spot!",
+            examAnswer: "CGI stands for Common Gateway Interface. It allows Apache to run scripts and produce dynamic web content:\n1. CGI is used to run scripts on the web server.\n2. It can process information submitted through web forms.\n3. CGI can be used with languages such as Perl, Python, and Bash.\n4. The script processes the request and generates a response.\n5. Apache sends the generated result back to the user's browser.",
+            code: ""
+          },
+          {
+            num: "Q40",
+            type: "5mark",
+            marks: "5 Marks Long",
+            question: "Explain how SSL provides security in Apache.",
+            analogy: "Normal HTTP sends postcards that anyone can read. SSL upgrades it to HTTPS on port 443—putting your credit cards and passwords in a locked vault.",
+            examAnswer: "SSL (Secure Sockets Layer) secures communication between the Apache server and the user's browser:\n1. SSL encrypts the data sent between the browser and server.\n2. It protects sensitive information such as passwords and payment details.\n3. Secure websites use HTTPS instead of HTTP.\n4. HTTPS normally uses port 443.\n5. SSL helps protect data from being read or changed by unauthorized persons.",
+            code: ""
+          }
+        ]
+      },
+
+      3: {
+        id: 3,
+        shortTitle: "Module 3",
+        title: "Module 3: LAMPP, XHTML, PHP & MySQL",
+        subtitle: "XHTML Rules, PHP Basics, MySQL Users, InnoDB/MyISAM & phpMyAdmin",
+        description: "Meet the LAMPP team! Linux is the land, Apache is the waiter, MySQL is the filing cabinet, and PHP is the chef cooking dynamic pages.",
+        questions: [
+          // 1-MARK OBJECTIVE (Q1 - Q20)
+          {
+            num: "Q1",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "What is the role of the Apache server in the LAMPP stack?",
+            analogy: "In LAMPP (Linux, Apache, MySQL, PHP/Perl), the 'A' stands for Apache—the Web Server that delivers pages to browsers.",
+            examAnswer: "Answer: c) Web server",
+            code: ""
+          },
+          {
+            num: "Q2",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "In XHTML, all tags must be:",
+            analogy: "HTML is like a chill teacher, while XHTML is a super-strict grammar teacher—every single tag must be properly closed and nested!",
+            examAnswer: "Answer: b) Closed properly and nested correctly",
+            code: ""
+          },
+          {
+            num: "Q3",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "Which PHP function is used to retrieve the value of an environment variable?",
+            analogy: "In the Srinivas University Question Bank, option b) get_env() is marked as the key (note: in standard PHP it is getenv(), so remember option b for your MCQ!).",
+            examAnswer: "Answer: b) get_env() (as per Question Bank key; standard PHP function is getenv())",
+            code: ""
+          },
+          {
+            num: "Q4",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "What does the FLUSH PRIVILEGES; command do in MySQL?",
+            analogy: "After you hand out new VIP passes (permissions) in MySQL, FLUSH PRIVILEGES hits the 'Refresh' button so MySQL notices them right away.",
+            examAnswer: "Answer: c) Reloads user privileges from the grant tables",
+            code: ""
+          },
+          {
+            num: "Q5",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "Which MySQL storage engine automatically recovers from crashes?",
+            analogy: "InnoDB is like a video game with auto-save! Even if the power goes out, InnoDB automatically recovers your data safely.",
+            examAnswer: "Answer: b) InnoDB",
+            code: ""
+          },
+          {
+            num: "Q6",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "Which file extension is used to execute PHP code?",
+            analogy: "If you save PHP code inside a .html file, the server won't run it. You must end the filename with .php!",
+            examAnswer: "Answer: a) .php",
+            code: ""
+          },
+          {
+            num: "Q7",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "What does the PHP echo statement do?",
+            analogy: "'echo' is PHP's megaphone—whatever you put after echo gets printed onto the webpage.",
+            examAnswer: "Answer: a) Displays output",
+            code: ""
+          },
+          {
+            num: "Q8",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "What is the purpose of CHECK TABLE in MySQL?",
+            analogy: "CHECK TABLE is like a doctor's checkup for your database table to see if anything is broken or corrupted.",
+            examAnswer: "Answer: a) Checks table status",
+            code: ""
+          },
+          {
+            num: "Q9",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "What is the purpose of myisamchk -r?",
+            analogy: "The '-r' stands for 'recover/repair'. It's the wrench used to fix a broken MyISAM table!",
+            examAnswer: "Answer: a) Repairs a MyISAM table",
+            code: ""
+          },
+          {
+            num: "Q10",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "What does <?= $username ?> do in PHP?",
+            analogy: "'<?=' is a speedy shortcut for '<?php echo'. It immediately prints whatever name is inside $username.",
+            examAnswer: "Answer: a) Displays the value of $username",
+            code: ""
+          },
+          {
+            num: "Q11",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "Which command would you use to optimize the MyISAM table students?",
+            analogy: "'-o' stands for 'optimize'—it tidies up the students.MYI file so searches run super fast!",
+            examAnswer: "Answer: b) myisamchk -o students.MYI",
+            code: ""
+          },
+          {
+            num: "Q12",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "Which PHP statement would you use to display 'Hello, User!' using the short echo tag?",
+            analogy: "Look for the equals sign right after the question mark: <?= \"Hello, User!\" ?>.",
+            examAnswer: "Answer: b) <?= \"Hello, User!\" ?>",
+            code: ""
+          },
+          {
+            num: "Q13",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "Which command would you use to repair the MyISAM table employee?",
+            analogy: "Remember: -r = repair, -o = optimize! So employee.MYI uses myisamchk -r.",
+            examAnswer: "Answer: c) myisamchk -r employee.MYI",
+            code: ""
+          },
+          {
+            num: "Q14",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "Which SQL query would you use to get the name of the student with id=1?",
+            analogy: "SQL reads like plain English: SELECT (pick) name FROM students WHERE id = 1.",
+            examAnswer: "Answer: c) SELECT name FROM students WHERE id = 1;",
+            code: ""
+          },
+          {
+            num: "Q15",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "Which PHP code would you use to display 'Welcome' as an <h2> heading?",
+            analogy: "PHP can echo HTML tags directly! Just put <h2>Welcome</h2> inside double quotes.",
+            examAnswer: "Answer: b) <?php echo \"<h2>Welcome</h2>\"; ?>",
+            code: ""
+          },
+          {
+            num: "Q16",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "Which command would you suggest to connect to the MySQL server as the root user?",
+            analogy: "'-u' stands for username (root) and '-p' asks for your password.",
+            examAnswer: "Answer: b) mysql -u root -p",
+            code: ""
+          },
+          {
+            num: "Q17",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "Which command would represent creating a local MySQL user named alice with the password alice123?",
+            analogy: "MySQL needs both who she is ('alice') and where she connects from ('localhost'), followed by IDENTIFIED BY 'password'.",
+            examAnswer: "Answer: b) CREATE USER 'alice'@'localhost' IDENTIFIED BY 'alice123';",
+            code: ""
+          },
+          {
+            num: "Q18",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "What command would you use to give all privileges on the college database to the user alice?",
+            analogy: "GRANT ALL PRIVILEGES gives full keys to 'college.*' (the star * means all tables inside college).",
+            examAnswer: "Answer: b) GRANT ALL PRIVILEGES ON college.* TO 'alice'@'localhost';",
+            code: ""
+          },
+          {
+            num: "Q19",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "A user has been granted new privileges. Which SQL command would you suggest to apply the changes?",
+            analogy: "Always flush privileges so MySQL reloads the updated permissions table right away!",
+            examAnswer: "Answer: c) FLUSH PRIVILEGES;",
+            code: ""
+          },
+          {
+            num: "Q20",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "What PHP statement would you use to display the message 'Welcome to ICIS' using shorthand syntax?",
+            analogy: "Again, shorthand echo is <?= ... ?>!",
+            examAnswer: "Answer: b) <?= \"Welcome to ICIS!\" ?>",
+            code: ""
+          },
+
+          // 3-MARK SHORT ANSWERS (Q21 - Q30)
+          {
+            num: "Q21",
+            type: "3mark",
+            marks: "3 Marks Short",
+            question: "Create a simple HTML page using PHP to display a welcome message and the current date and time.",
+            analogy: "We wrap normal HTML tags around a small <?php ... ?> block that uses PHP's built-in date() clock.",
+            examAnswer: "Write an HTML document with embedded PHP using echo and the date() function:\nOutput: Welcome to My Website — Hello, visitor! Today is Saturday, 02 August 2025 and the current time is 08:05 AM.",
+            code: "<!DOCTYPE html>\n<html>\n<head><title>PHP Date Example</title></head>\n<body>\n  <h1>Welcome to My Website</h1>\n  <p>\n  <?php\n    echo \"Hello, visitor! Today is \" . date(\"l, d F Y\") . \" and the current time is \" . date(\"h:i A\");\n  ?>\n  </p>\n</body>\n</html>"
+          },
+          {
+            num: "Q22",
+            type: "3mark",
+            marks: "3 Marks Short",
+            question: "Demonstrate how to create a database and a table in MySQL.",
+            analogy: "First build the filing cabinet (CREATE DATABASE school), then build a drawer with labeled columns inside it (CREATE TABLE students).",
+            examAnswer: "1. Creating a database: CREATE DATABASE school;\n2. Creating a table: CREATE TABLE students (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(100), dob DATE, marks FLOAT, email VARCHAR(100));",
+            code: "CREATE DATABASE school;\nUSE school;\nCREATE TABLE students (\n  id INT AUTO_INCREMENT PRIMARY KEY,\n  name VARCHAR(100),\n  dob DATE,\n  marks FLOAT,\n  email VARCHAR(100)\n);"
+          },
+          {
+            num: "Q23",
+            type: "3mark",
+            marks: "3 Marks Short",
+            question: "Why does XHTML throw an error when processing <br> instead of <br />?",
+            analogy: "HTML is forgiving and fixes sloppy tags for you. XHTML follows strict XML rules where every open door must have a closing slash—so <br> breaks the rules!",
+            examAnswer: "• Standard HTML uses flexible, forgiving syntax rules where browsers auto-correct unclosed standalone tags like <br>.\n• XHTML is strict and XML-based, requiring all elements to be explicitly closed.\n• A self-closing format like <br /> is mandatory; omitting the closing slash violates XML syntax rules and causes a parsing error.",
+            code: ""
+          },
+          {
+            num: "Q24",
+            type: "3mark",
+            marks: "3 Marks Short",
+            question: "A company wants to create a webpage with strict coding rules. Which is better, HTML or XHTML? Give three reasons.",
+            analogy: "Pick XHTML! Remember three strict rules: Strict XML syntax, every tag closed (<br />), and everything written in lowercase.",
+            examAnswer: "XHTML is better because it follows strict coding rules and ensures well-structured web pages:\n1. Strict Syntax: XHTML follows strict XML-based syntax rules, whereas HTML is flexible.\n2. Tag Closing: All tags must be properly closed (e.g., <br />), while HTML allows unclosed tags.\n3. Case Sensitivity: XHTML requires all tags and attributes in lowercase, whereas HTML is not case-sensitive.",
+            code: ""
+          },
+          {
+            num: "Q25",
+            type: "3mark",
+            marks: "3 Marks Short",
+            question: "A developer wants to add PHP code inside an HTML page. How should the PHP code be written?",
+            analogy: "Put your PHP code inside <?php and ?> tags, and save the file ending with .php so Apache knows to run the PHP chef!",
+            examAnswer: "• Enclose the PHP code within standard PHP tags: <?php // PHP code ?>.\n• Save the file with a .php extension (e.g., index.php) so the web server processes the PHP code.",
+            code: "<?php\n  // PHP code goes here\n?>"
+          },
+          {
+            num: "Q26",
+            type: "3mark",
+            marks: "3 Marks Short",
+            question: "How would you display the value of a PHP variable without using the echo statement? Give an example.",
+            analogy: "Use the short echo tag <?= $name ?>—it's a clean shortcut that prints variables without typing 'echo'.",
+            examAnswer: "A programmer can use the PHP short echo tag (<?= ?>) to display the value of a variable. It is shorthand for the echo statement and makes code shorter and easier to read.",
+            code: "<?php $name = \"John\"; ?>\n<p>Welcome, <?= $name ?></p>"
+          },
+          {
+            num: "Q27",
+            type: "3mark",
+            marks: "3 Marks Short",
+            question: "How can PHP be embedded inside an HTML attribute to display the stored username in a text field? Give an example.",
+            analogy: "To pre-fill a form box with a user's name, put <?php echo $username; ?> right inside the input box's value=\"...\" attribute!",
+            examAnswer: "PHP can be embedded inside an HTML attribute by placing the PHP code within the value attribute of the input field using echo. Output: A text field displayed with Alice already filled in.",
+            code: "<?php $username = \"Alice\"; ?>\n<input type=\"text\" value=\"<?php echo $username; ?>\">"
+          },
+          {
+            num: "Q28",
+            type: "3mark",
+            marks: "3 Marks Short",
+            question: "Write a set of SQL queries that a database administrator can use to verify and optimize an InnoDB table.",
+            analogy: "Two easy SQL commands: CHECK TABLE inspects the table for health, and OPTIMIZE TABLE cleans up wasted space so it runs faster.",
+            examAnswer: "The following SQL commands are used for an InnoDB table:\n• CHECK TABLE tablename; → Checks the integrity of the table.\n• OPTIMIZE TABLE tablename; → Optimizes the table to improve storage and performance.",
+            code: "CHECK TABLE tablename;\nOPTIMIZE TABLE tablename;"
+          },
+          {
+            num: "Q29",
+            type: "3mark",
+            marks: "3 Marks Short",
+            question: "Write a command/query to repair a corrupted MyISAM table after a system crash. Explain its purpose.",
+            analogy: "If a MyISAM table gets scrambled in a power cut, run 'myisamchk -r tablename.MYI' to repair and restore it.",
+            examAnswer: "Command: myisamchk -r tablename.MYI\n• The -r option repairs a corrupted MyISAM table.\n• It restores the table so that it can be accessed and used again.",
+            code: "myisamchk -r tablename.MYI"
+          },
+          {
+            num: "Q30",
+            type: "3mark",
+            marks: "3 Marks Short",
+            question: "A database administrator wants to create a MySQL user named john for local access. Which SQL command should be used?",
+            analogy: "Use CREATE USER 'john'@'localhost' IDENTIFIED BY 'john123'; so John can only log in from this local computer.",
+            examAnswer: "CREATE USER 'john'@'localhost' IDENTIFIED BY 'john123';\n• 'john' is the username.\n• 'localhost' allows the user to connect only from the local machine.\n• 'john123' is the password used to authenticate the user.",
+            code: "CREATE USER 'john'@'localhost' IDENTIFIED BY 'john123';"
+          },
+
+          // 5-MARK LONG ANSWERS (Q31 - Q40)
+          {
+            num: "Q31",
+            type: "5mark",
+            marks: "5 Marks Long",
+            question: "What is meant by HTML and XHTML? Explain the differences between HTML and XHTML.",
+            analogy: "HTML is relaxed and lets you leave tags open like <br>. XHTML is strict XML-style HTML where every tag must be closed (<br />), lowercase, and quoted.",
+            examAnswer: "HTML (HyperText Markup Language) creates and structures web pages. XHTML (Extensible HyperText Markup Language) is a stricter version following XML rules.\nDifferences:\n• Rules: HTML is flexible; XHTML follows strict rules.\n• Closing Tags: Tags may not always be closed in HTML; every tag must be closed in XHTML.\n• Case Sensitivity: HTML is not case-sensitive; XHTML tags/attributes must be lowercase.\n• Quotes: Attribute values may omit quotes in HTML; must always be quoted in XHTML.\n• Example: <br> in HTML vs <br /> in XHTML.",
+            code: ""
+          },
+          {
+            num: "Q32",
+            type: "5mark",
+            marks: "5 Marks Long",
+            question: "Summarize the role of HTTP in connecting HTML and PHP.",
+            analogy: "HTTP is the delivery truck! It carries your browser's order to the server, PHP cooks the webpage, and HTTP drives the finished HTML back to your screen.",
+            examAnswer: "1. User Requests a Webpage: User types a URL like www.example.com/index.php.\n2. Browser Sends HTTP Request: Browser asks the web server for the PHP page.\n3. Server Processes PHP: Web server runs the PHP script on the server side (fetching database data if needed).\n4. Server Sends HTML Output: PHP generates HTML output and sends it back as an HTTP response.\n5. Browser Displays the Page: Browser renders the HTML for the user.\nThus, HTTP is the messenger between browser (HTML) and server (PHP).",
+            code: ""
+          },
+          {
+            num: "Q33",
+            type: "5mark",
+            marks: "5 Marks Long",
+            question: "Explain in your own words the PHP and web server architecture model.",
+            analogy: "Follow the 4-step chain: Browser asks Apache -> Apache hands it to PHP -> PHP grabs data from MySQL -> PHP turns it into HTML and sends it back through Apache!",
+            examAnswer: "The PHP web server architecture follows the client-server model:\n• The client (web browser) sends a request for a web page to the Apache web server.\n• Apache forwards the request to the PHP program for processing.\n• PHP processes the request and can access required data from the MySQL database.\n• PHP converts the processed data into HTML and sends it back through Apache to the client's web browser.",
+            code: "[Client Browser] <--> [Apache Web Server] <--> [PHP Processing] <--> [MySQL Database]"
+          },
+          {
+            num: "Q34",
+            type: "5mark",
+            marks: "5 Marks Long",
+            question: "Explain the CGI model in your own words.",
+            analogy: "Browser sends request -> Web server runs a CGI script (in Python/Perl/C) -> CGI prints a Content-Type header + blank line + output -> Browser displays it!",
+            examAnswer: "• CGI (Common Gateway Interface) is a standard method for communication between a client (web browser) and a web server to create dynamic web pages.\n• A CGI script can be written in languages like Perl, C, or Python.\n• When requested, the web server executes the CGI program on the server.\n• The CGI program generates output containing a header (e.g., Content-Type: text/html), a blank line, and the content, which the browser displays.",
+            code: "[Browser] -> Request -> [Web Server] -> [CGI Program] -> Output -> [Browser Shows Result]"
+          },
+          {
+            num: "Q35",
+            type: "5mark",
+            marks: "5 Marks Long",
+            question: "Explain the process of creating a user in MySQL by assigning them specific privileges. Also explain the importance of FLUSH PRIVILEGES.",
+            analogy: "Step 1: Make the user (CREATE USER). Step 2: Give them specific keys like SELECT and INSERT (GRANT). Step 3: Hit refresh so MySQL applies it immediately (FLUSH PRIVILEGES).",
+            examAnswer: "1. Create User: CREATE USER 'john'@'localhost' IDENTIFIED BY 'john123';\n2. Assign Privileges: GRANT SELECT, INSERT ON school.* TO 'john'@'localhost'; (allows john to read and insert data in school database).\n3. Reload Privileges: FLUSH PRIVILEGES; reloads the grant tables so changes take effect immediately without restarting the MySQL server, especially when privilege tables are modified directly.",
+            code: "CREATE USER 'john'@'localhost' IDENTIFIED BY 'john123';\nGRANT SELECT, INSERT ON school.* TO 'john'@'localhost';\nFLUSH PRIVILEGES;"
+          },
+          {
+            num: "Q36",
+            type: "5mark",
+            marks: "5 Marks Long",
+            question: "Demonstrate how to import a file using phpMyAdmin.",
+            analogy: "Importing is uploading a backup file into your database: Pick database -> Click Import tab -> Choose .sql or .csv file -> Click Import!",
+            examAnswer: "1. Open phpMyAdmin in a web browser and select the required database from the left panel.\n2. Click the Import tab at the top of the page.\n3. Click Choose File and select the file from the computer.\n4. Select the appropriate file format (e.g., SQL for .sql or CSV for .csv; Excel files should first be saved as .csv).\n5. Click the Import button. phpMyAdmin uploads and imports the data and shows a success message.",
+            code: ""
+          },
+          {
+            num: "Q37",
+            type: "5mark",
+            marks: "5 Marks Long",
+            question: "Demonstrate how to export a file using phpMyAdmin.",
+            analogy: "Exporting is downloading a backup copy: Pick database -> Click Export tab -> Pick Quick or Custom -> Choose SQL or CSV -> Click Export!",
+            examAnswer: "1. Open phpMyAdmin and select the required database or table from the left panel.\n2. Click the Export tab at the top of the page.\n3. Select the export method: Quick (simple export) or Custom (select specific tables and settings).\n4. Select the required file format: SQL (for backup/transfer) or CSV (for spreadsheets).\n5. Click the Export button to download the file to your computer.",
+            code: ""
+          },
+          {
+            num: "Q38",
+            type: "5mark",
+            marks: "5 Marks Long",
+            question: "Demonstrate how to create a database in phpMyAdmin.",
+            analogy: "Open phpMyAdmin -> Click 'New' on the left -> Type your database name -> Click 'Create'!",
+            examAnswer: "1. Open phpMyAdmin in your web browser (e.g., http://localhost/phpmyadmin).\n2. In the left panel, click on 'New' to start creating a new database.\n3. Enter your desired database name in the text box and choose a collation (default utf8mb4_general_ci).\n4. Click the 'Create' button. The new database appears in the left panel.",
+            code: ""
+          },
+          {
+            num: "Q39",
+            type: "5mark",
+            marks: "5 Marks Long",
+            question: "Demonstrate how to create a table in phpMyAdmin.",
+            analogy: "Click your database -> Type table name & number of columns -> Fill in column names, types (INT, VARCHAR), Primary Key -> Click Save!",
+            examAnswer: "1. Open phpMyAdmin and select the required database from the left panel.\n2. Enter the table name and specify the number of columns, then click Go.\n3. Enter details for each column (column name, data type, and length).\n4. Set required options such as Primary Key, Auto Increment, and NULL/NOT NULL.\n5. Click the Save button to create the table.",
+            code: ""
+          },
+          {
+            num: "Q40",
+            type: "5mark",
+            marks: "5 Marks Long",
+            question: "Explain the purpose of the following SQL data types with one suitable example for each: INT, VARCHAR, TEXT, DATE, BOOLEAN, TIME, DATETIME, DECIMAL.",
+            analogy: "Data types tell MySQL what shape of box to use: INT for whole numbers, VARCHAR for short words, TEXT for essays, DATE/TIME for clocks, BOOLEAN for Yes/No, and DECIMAL for exact money!",
+            examAnswer: "• INT: Stores whole numbers (e.g., age INT)\n• VARCHAR: Stores variable-length text (e.g., name VARCHAR(50))\n• TEXT: Stores large amounts of text (e.g., description TEXT)\n• DATE: Stores date values (e.g., dob DATE)\n• BOOLEAN: Stores TRUE or FALSE values (e.g., is_active BOOLEAN)\n• TIME: Stores time values (e.g., start_time TIME)\n• DATETIME: Stores date and time together (e.g., created_at DATETIME)\n• DECIMAL: Stores exact decimal numbers (e.g., salary DECIMAL(10,2))",
+            code: ""
+          }
+        ]
+      },
+
+      4: {
+        id: 4,
+        shortTitle: "Module 4",
+        title: "Module 4: PHP Config, Security & Arrays",
+        subtitle: "php.ini Settings, Security Guards, Strings, Arrays & Control Flow",
+        description: "Master PHP's control panel (php.ini), lock out hackers, and juggle lists of data using PHP arrays and loops!",
+        questions: [
+          // 1-MARK OBJECTIVE (Q1 - Q20)
+          {
+            num: "Q1",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "What approach would you use to confirm that PHP is running correctly after installation?",
+            analogy: "Calling phpinfo() prints out PHP's full medical certificate in your browser—proving PHP is alive and working!",
+            examAnswer: "Answer: c) Run a phpinfo() test page in the browser",
+            code: ""
+          },
+          {
+            num: "Q2",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "What changes would you make to php.ini if you want to increase the maximum upload size of a file?",
+            analogy: "Look for the setting name that literally says 'upload_max_filesize' in php.ini!",
+            examAnswer: "Answer: b) Modify upload_max_filesize parameter",
+            code: ""
+          },
+          {
+            num: "Q3",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "Predict what would happen if you set register_globals = On in php.ini.",
+            analogy: "register_globals = On lets strangers type variables straight into the website URL—super convenient for hackers, terrible for security!",
+            examAnswer: "Answer: b) It will make variables from request automatically available, but reduce security.",
+            code: ""
+          },
+          {
+            num: "Q4",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "How can you design a PHP structure to hold employee details (ID, Name, Salary, Department)? Which option fits best?",
+            analogy: "A table with rows (employees) and columns (ID, Name, Salary) is stored inside an array of arrays—a Multi-dimensional array!",
+            examAnswer: "Answer: d) Multi-dimensional array",
+            code: ""
+          },
+          {
+            num: "Q5",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "What would be the output for: define(\"CITY\", \"Mangalore\"); echo CITY; ?",
+            analogy: "define() creates a permanent constant sticker named CITY with the value 'Mangalore'. Echoing CITY prints Mangalore!",
+            examAnswer: "Answer: b) Mangalore",
+            code: ""
+          },
+          {
+            num: "Q6",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "How would you solve checking whether a student has passed (marks >= 40) or failed using PHP decision making?",
+            analogy: "Simple if-else check: if ($marks >= 40) print Pass, else print Fail!",
+            examAnswer: "Answer: b) Use if($marks >= 40){ echo \"Pass\";} else { echo \"Fail\";}",
+            code: ""
+          },
+          {
+            num: "Q7",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "What changes would you make to php.ini to limit the maximum amount of memory a PHP script can allocate?",
+            analogy: "'memory_limit' puts a speed-governor on how much RAM one PHP script is allowed to eat.",
+            examAnswer: "Answer: b) memory_limit",
+            code: ""
+          },
+          {
+            num: "Q8",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "How would you use php.ini to make PHP operate in a specific timezone?",
+            analogy: "Set 'date.timezone' (like Asia/Kolkata) so PHP's clock matches your city!",
+            examAnswer: "Answer: a) date.timezone",
+            code: ""
+          },
+          {
+            num: "Q9",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "Which directive in the php.ini file is used to disable the PHP scripting engine?",
+            analogy: "'engine = Off' is the master power switch that turns PHP completely off.",
+            examAnswer: "Answer: b) engine",
+            code: ""
+          },
+          {
+            num: "Q10",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "Which tag style would you avoid using in your PHP code, since it is deprecated and generally turned off?",
+            analogy: "ASP-style tags (<% %>) belong to old Microsoft ASP pages, not modern PHP—always avoid them!",
+            examAnswer: "Answer: c) <% %> (ASP-style tags)",
+            code: ""
+          },
+          {
+            num: "Q11",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "A PHP script crashes due to deeply nested input arrays. Which configuration change resolves this?",
+            analogy: "Nested boxes inside boxes! Increase 'max_input_nesting_level' so PHP allows deeper layers.",
+            examAnswer: "Answer: b) Increase max_input_nesting_level",
+            code: ""
+          },
+          {
+            num: "Q12",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "A PHP script is flooded with an excessive number of GET/POST/COOKIE input variables. Which configuration change resolves this?",
+            analogy: "Too many form fields at once? Raise 'max_input_vars'!",
+            examAnswer: "Answer: a) Increase max_input_vars",
+            code: ""
+          },
+          {
+            num: "Q13",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "A PHP script is taking too long to read incoming form data. Which configuration change resolves this?",
+            analogy: "Slow internet upload? Increase 'max_input_time' so PHP waits patiently for form data to arrive.",
+            examAnswer: "Answer: b) Increase max_input_time",
+            code: ""
+          },
+          {
+            num: "Q14",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "A PHP script needs to be prevented from calling risky functions like exec(), shell_exec(), and system(). Which configuration change achieves this?",
+            analogy: "Put dangerous command-line functions on the 'disable_functions' blacklist in php.ini!",
+            examAnswer: "Answer: b) Configure disable_functions",
+            code: ""
+          },
+          {
+            num: "Q15",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "A PHP script needs to open a file from a remote URL instead of locally. Which configuration change allows this?",
+            analogy: "'allow_url_fopen' lets PHP's fopen() read files straight from web URLs.",
+            examAnswer: "Answer: a) Enable allow_url_fopen",
+            code: ""
+          },
+          {
+            num: "Q16",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "A PHP script must be prevented from including or requiring files from remote URLs. Which configuration change achieves this?",
+            analogy: "Hackers love injecting remote malicious scripts! Turn OFF 'allow_url_include' to block them.",
+            examAnswer: "Answer: b) Disable allow_url_include",
+            code: ""
+          },
+          {
+            num: "Q17",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "A PHP script must be restricted to accessing files only within specified directories. Which configuration change achieves this?",
+            analogy: "'open_basedir' builds a playpen fence—PHP can only touch files inside allowed folders.",
+            examAnswer: "Answer: a) Configure open_basedir",
+            code: ""
+          },
+          {
+            num: "Q18",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "PHP cannot locate its extension modules (.so or .dll files) at startup. Which configuration change resolves this?",
+            analogy: "Tell PHP where its toolbox folder is by setting 'extension_dir'!",
+            examAnswer: "Answer: b) Configure extension_dir",
+            code: ""
+          },
+          {
+            num: "Q19",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "A PHP script contains two variables named $Name and $name. What happens when these variables are used?",
+            analogy: "In PHP, variable names care about CAPITAL and small letters! $Name and $name are two completely separate boxes.",
+            examAnswer: "Answer: a) They are treated as different variables because variable names are case-sensitive",
+            code: ""
+          },
+          {
+            num: "Q20",
+            type: "1mark",
+            marks: "1 Mark MCQ",
+            question: "A student needs to identify which of the following is NOT a PHP data type. Which option is correct?",
+            analogy: "PHP has Strings, Integers, Floats, Booleans, Arrays, Objects, NULL, and Resources—it does NOT have a separate 'Character' (char) type!",
+            examAnswer: "Answer: b) Character",
+            code: ""
+          },
+
+          // 3-MARK SHORT ANSWERS (Q21 - Q30 -> labeled 1-10 in PDF Module IV Short)
+          {
+            num: "Q21 (Short 1)",
+            type: "3mark",
+            marks: "3 Marks Short",
+            question: "How would you check if PHP is properly installed on your system?",
+            analogy: "Make a tiny file with <?php phpinfo(); ?>, save it in htdocs or www, and open http://localhost/info.php. If you see a purple PHP table, you succeeded!",
+            examAnswer: "1. Create info.php with <?php phpinfo(); ?> in the server's root directory (e.g., htdocs or www).\n2. Open http://localhost/info.php in a browser.\n3. If PHP is installed properly, a PHP Information page shows version, configuration, and extensions. If it downloads instead, PHP is not integrated with the web server.",
+            code: "<?php\n  phpinfo();\n?>"
+          },
+          {
+            num: "Q22 (Short 2)",
+            type: "3mark",
+            marks: "3 Marks Short",
+            question: "What security risk might occur if register_globals is enabled in PHP?",
+            analogy: "If register_globals = On, an attacker can simply add '?is_admin=1' to the website address and trick your code into thinking they are the Admin!",
+            examAnswer: "• When register_globals = On in php.ini, GET/POST/COOKIE inputs automatically become global variables.\n• An attacker can pass ?is_admin=1 in the URL to overwrite $is_admin and gain unauthorized admin access (privilege escalation and data tampering).\n• Best practice: Always set register_globals = Off.",
+            code: "// Risky if register_globals = On:\nif ($is_admin) { echo \"Welcome, Admin!\"; }"
+          },
+          {
+            num: "Q23 (Short 3)",
+            type: "3mark",
+            marks: "3 Marks Short",
+            question: "What approach would you use for secure form handling in PHP?",
+            analogy: "Never trust raw user typing! Read it safely with $_POST and wash away evil script tags using htmlspecialchars().",
+            examAnswer: "• Use the $_POST array to retrieve form input (prevents URL tampering).\n• Sanitize user input using htmlspecialchars() to neutralize HTML/JS tags and prevent XSS (Cross-Site Scripting) attacks.",
+            code: "$name = htmlspecialchars($_POST['name']);\necho \"Hello, \" . $name;"
+          },
+          {
+            num: "Q24 (Short 4)",
+            type: "3mark",
+            marks: "3 Marks Short",
+            question: "Demonstrate how to create and access a multidimensional array in PHP.",
+            analogy: "Think of a school register: the first number picks the student row [0], and the word key picks the column [\"Name\"]!",
+            examAnswer: "A multidimensional array stores arrays inside an array. Use the first index to select the row and the key to select the column.",
+            code: "<?php\n$students = [\n  [\"Name\" => \"Ravi\", \"Marks\" => 85, \"Grade\" => \"A\"],\n  [\"Name\" => \"Meena\", \"Marks\" => 92, \"Grade\" => \"A+\"]\n];\necho $students[0][\"Name\"];  // Output: Ravi\necho $students[1][\"Marks\"]; // Output: 92\n?>"
+          },
+          {
+            num: "Q25 (Short 5)",
+            type: "3mark",
+            marks: "3 Marks Short",
+            question: "How would you plan for improving error handling in a PHP application?",
+            analogy: "While building your app, show errors on screen so you can fix bugs. Once live for customers, hide errors from screen and quietly write them into a secret log file!",
+            examAnswer: "1. Configure php.ini properly: In development set display_errors = On; in production set display_errors = Off and log_errors = On.\n2. Use try...catch blocks to catch database or runtime exceptions gracefully.\n3. Use a custom error handler via set_error_handler() for better control.",
+            code: "try {\n  $db = new PDO(\"mysql:host=localhost;dbname=test\", \"root\", \"\");\n} catch (PDOException $e) {\n  error_log(\"DB Error: \" . $e->getMessage());\n  echo \"Something went wrong!\";\n}"
+          },
+          {
+            num: "Q26 (Short 6)",
+            type: "3mark",
+            marks: "3 Marks Short",
+            question: "How would you improve the performance in PHP when working with large strings?",
+            analogy: "Three speed tricks: use single quotes ' ' when there are no variables, use str_replace() instead of slow regex, and glue arrays together with implode().",
+            examAnswer: "• Use single quotes (' ') instead of double quotes (\" \") when no variable interpolation is needed.\n• Use built-in string functions like str_replace(), strpos(), and substr() instead of slower regular expressions.\n• Avoid repeated concatenation in loops—use implode() to join array strings.",
+            code: "$array = [\"PHP\", \"is\", \"fast\"];\necho implode(\" \", $array);"
+          },
+          {
+            num: "Q27 (Short 7)",
+            type: "3mark",
+            marks: "3 Marks Short",
+            question: "How can you design a PHP script to input any two strings and concatenate them?",
+            analogy: "In PHP, the dot operator (.) is the glue stick that joins two strings together!",
+            examAnswer: "Read the two strings from $_POST and join them using the dot (.) concatenation operator.",
+            code: "<?php\nif (isset($_POST['submit'])) {\n  $string1 = $_POST['string1'];\n  $string2 = $_POST['string2'];\n  $result = $string1 . $string2;\n  echo \"Concatenated String: \" . $result;\n}\n?>"
+          },
+          {
+            num: "Q28 (Short 8)",
+            type: "3mark",
+            marks: "3 Marks Short",
+            question: "What examples can you find of common PHP security risks?",
+            analogy: "Watch out for these villains: Code/SQL Injection, XSS, File Inclusion, Session Hijacking, CSRF, Information Disclosure, and Insecure File Uploads.",
+            examAnswer: "Common PHP security risks include:\n• Code Injection (SQL injection, command injection, XSS)\n• File Inclusion Vulnerabilities (malicious include/require)\n• Session Hijacking (stealing session IDs)\n• Cross-Site Request Forgery (CSRF)\n• Information Disclosure (leaking paths via error messages)\n• Remote File Execution & Insecure File Uploads",
+            code: ""
+          },
+          {
+            num: "Q29 (Short 9)",
+            type: "3mark",
+            marks: "3 Marks Short",
+            question: "What approach would you use to secure a PHP application against common vulnerabilities?",
+            analogy: "Build a castle wall: sanitize inputs, use prepared SQL statements, disable dangerous functions, turn on HTTPS, hide production errors, and check uploaded files.",
+            examAnswer: "• Input Validation & Sanitization (filter_input(), prepared statements with PDO/MySQLi).\n• Disable Dangerous Functions (exec(), shell_exec(), system()).\n• Use HTTPS (SSL/TLS) and Secure HTTP-only session cookies.\n• Set display_errors = Off in production.\n• Restrict file uploads, keep PHP updated, and disable allow_url_include.",
+            code: ""
+          },
+          {
+            num: "Q30 (Short 10)",
+            type: "3mark",
+            marks: "3 Marks Short",
+            question: "What examples can you find to show the difference between single-quoted and double-quoted strings in PHP?",
+            analogy: "Single quotes ' ' are literal—they print '$name' exactly as typed. Double quotes \" \" are smart—they peek inside $name and print 'Abhishek'!",
+            examAnswer: "• Single-quoted strings do not parse variables or special escape characters.\n• Double-quoted strings parse variables and escape sequences like \\n and \\t.",
+            code: "$name = \"Abhishek\";\necho 'Hello $name'; // Outputs: Hello $name\necho \"Hello $name\"; // Outputs: Hello Abhishek"
+          },
+
+          // 5-MARK LONG ANSWERS (Q31 - Q40 -> labeled 1-10 in PDF Module IV Long)
+          {
+            num: "Q31 (Long 1)",
+            type: "5mark",
+            marks: "5 Marks Long",
+            question: "What examples can you find to show the difference between declaring a variable and using it without declaration in PHP?",
+            analogy: "If you label a box ($name = 'Mahesh') before opening it, PHP happily prints Mahesh. If you try to open an empty air box ($user) that was never created, PHP shouts a Warning!",
+            examAnswer: "1. Declaring a Variable Before Using: Assigning a value first works cleanly with zero errors ($name = \"Mahesh\"; echo \"Hello, $name!\"; -> Output: Hello, Mahesh!).\n2. Using a Variable Without Declaration: Using an unassigned variable triggers a PHP Notice/Warning ('Undefined variable: user') and produces incomplete output.",
+            code: "// Declared:\n$name = \"Mahesh\";\necho \"Hello, $name!\"; // Hello, Mahesh!\n\n// Undeclared:\necho \"Hello, $user!\"; // Notice: Undefined variable"
+          },
+          {
+            num: "Q32 (Long 2)",
+            type: "5mark",
+            marks: "5 Marks Long",
+            question: "How can you design a PHP script to demonstrate different string operations?",
+            analogy: "PHP has a Swiss-army knife for text: strlen (measure length), trim (cut extra spaces), strtoupper/strtolower (change case), str_replace (swap words), substr (slice text), and strpos (find word position).",
+            examAnswer: "Key PHP string functions demonstrated on $text = \" PHP Programming \":\n• strlen($text): Returns string length.\n• trim($text): Removes whitespace from both ends.\n• strtoupper($text) / strtolower($text): Converts to uppercase/lowercase.\n• str_replace(\"PHP\", \"Web\", $text): Replaces substring.\n• substr($text, 0, 3): Extracts part of string.\n• strpos($text, \"Programming\"): Finds starting position of word.",
+            code: "<?php\n$text = \" PHP Programming \";\necho strlen($text);\necho trim($text);\necho strtoupper($text);\necho strtolower($text);\necho str_replace(\"PHP\", \"Web\", $text);\necho substr($text, 0, 3);\necho strpos($text, \"Programming\");\n?>"
+          },
+          {
+            num: "Q33 (Long 3)",
+            type: "5mark",
+            marks: "5 Marks Long",
+            question: "How would you improve efficiency and maintainability in handling arrays and loops in PHP applications?",
+            analogy: "Three pro habits: use foreach instead of clunky for-loops, use fast built-in helpers like array_filter() and array_map(), and use meaningful names in associative arrays.",
+            examAnswer: "1. Use foreach instead of for loops: Cleaner, avoids index errors, and faster for arrays.\n2. Use built-in array functions (array_map(), array_filter(), array_reduce()): Optimized in C, faster than manual loops.\n3. Use associative arrays with meaningful keys for better readability and maintenance.",
+            code: "$marks = [45, 60, 80, 90];\n$passed = array_filter($marks, fn($m) => $m >= 50);\nprint_r($passed);"
+          },
+          {
+            num: "Q34 (Long 4)",
+            type: "5mark",
+            marks: "5 Marks Long",
+            question: "What examples can you find to show the use of switch statements in PHP for displaying days of the week?",
+            analogy: "date('N') gives a number from 1 (Monday) to 7 (Sunday). A switch statement acts like a railroad track switcher—guiding that number to the matching day message!",
+            examAnswer: "Use date('N') to get the current day number (1 = Monday to 7 = Sunday) and match each case inside a switch statement with break statements.",
+            code: "<?php\n$dayNumber = date('N');\nswitch ($dayNumber) {\n  case 1: echo \"Today is Monday\"; break;\n  case 2: echo \"Today is Tuesday\"; break;\n  case 3: echo \"Today is Wednesday\"; break;\n  case 4: echo \"Today is Thursday\"; break;\n  case 5: echo \"Today is Friday\"; break;\n  case 6: echo \"Today is Saturday\"; break;\n  case 7: echo \"Today is Sunday\"; break;\n  default: echo \"Invalid day!\"; break;\n}\n?>"
+          },
+          {
+            num: "Q35 (Long 5)",
+            type: "5mark",
+            marks: "5 Marks Long",
+            question: "Predict what would happen if you set display_errors = On in production.",
+            analogy: "Leaving display_errors = On in production is like leaving your house blueprints and spare keys on the front lawn! Hackers see your database usernames and file paths in error warnings.",
+            examAnswer: "• PHP errors are shown directly in the user's browser.\n• Sensitive details (file paths, SQL queries, database usernames) are exposed to attackers, creating a major security risk.\n• Solution: In production set display_errors = Off and log_errors = On; keep display_errors = On only in development.",
+            code: ""
+          },
+          {
+            num: "Q36 (Long 6)",
+            type: "5mark",
+            marks: "5 Marks Long",
+            question: "What examples can you find to sum all elements of an array using a foreach loop?",
+            analogy: "Start a piggy bank at $sum = 0. Walk through every coin in the array with foreach and drop it into $sum using += !",
+            examAnswer: "Initialize $sum = 0, loop through each element in $numbers using foreach, add each value with $sum += $num, and echo the total (Output: 150).",
+            code: "<?php\n$numbers = [10, 20, 30, 40, 50];\n$sum = 0;\nforeach ($numbers as $num) {\n  $sum += $num;\n}\necho \"The total sum is: $sum\"; // Output: 150\n?>"
+          },
+          {
+            num: "Q37 (Long 7)",
+            type: "5mark",
+            marks: "5 Marks Long",
+            question: "What might you include in a plan for obtaining, installing, and configuring PHP on both Windows and Ubuntu?",
+            analogy: "On Windows, install an all-in-one bundle like XAMPP. On Ubuntu, use 'sudo apt install php'. Then tweak php.ini and test with phpinfo()!",
+            examAnswer: "1. Obtaining PHP: Download from php.net or use OS package managers.\n2. Installation on Windows: Install an all-in-one bundle like XAMPP or WAMP and start Apache from the Control Panel.\n3. Installation on Ubuntu: Run 'sudo apt update' and 'sudo apt install php libapache2-mod-php php-mysql'.\n4. Configuration & Testing: Edit php.ini (memory_limit, upload_max_filesize, error_reporting), restart Apache, and test using <?php phpinfo(); ?>.",
+            code: ""
+          },
+          {
+            num: "Q38 (Long 8)",
+            type: "5mark",
+            marks: "5 Marks Long",
+            question: "What changes would you make to a PHP application to guard against its common security risks, applying the key best practices available?",
+            analogy: "Protect your app with 9 golden shields: validate inputs, use prepared SQL queries, disable exec(), use HTTPS, secure cookies, hide errors, check uploads, block remote URLs, and update PHP.",
+            examAnswer: "• Input Validation & Sanitization using filter_input().\n• Prevent SQL Injection using prepared statements (PDO or MySQLi).\n• Disable Dangerous Functions (exec(), shell_exec(), system()) in php.ini.\n• Use HTTPS (SSL/TLS) and HTTP-only secure cookies.\n• Set display_errors = Off in production.\n• Validate file uploads (check MIME types, store outside web root).\n• Set allow_url_include = Off and allow_url_fopen = Off.\n• Keep PHP updated and enforce minimal file permissions.",
+            code: ""
+          },
+          {
+            num: "Q39 (Long 9)",
+            type: "5mark",
+            marks: "5 Marks Long",
+            question: "How would you solve the need to add functionality to PHP without recompiling it?",
+            analogy: "Use Dynamic Extensions! Just like plugging a USB flash drive into your computer without rebuilding the laptop, you enable .dll (Windows) or .so (Linux) files inside php.ini.",
+            examAnswer: "We solve this using Dynamic Extensions:\n• Additional modules (for databases, XML, images, encryption) are loaded at runtime as shared libraries (.dll on Windows, .so on Linux).\n• They are enabled using the 'extension' directive in php.ini, with the folder path set via 'extension_dir'.\n• PHP loads them at startup without needing to recompile PHP from source.",
+            code: ""
+          },
+          {
+            num: "Q40 (Long 10)",
+            type: "5mark",
+            marks: "5 Marks Long",
+            question: "What approach would you use to organize php.ini configuration parameters into categories, with examples of each?",
+            analogy: "Group php.ini into 6 neat drawers: 1. Language, 2. Security, 3. Resource Limits, 4. Error Logging, 5. Paths/Directories, and 6. Data Handling.",
+            examAnswer: "php.ini parameters can be organized into 6 categories:\n1. Language Options: short_open_tag, precision.\n2. Security Parameters: disable_functions, allow_url_fopen, allow_url_include.\n3. Resource Limits: memory_limit, max_execution_time, upload_max_filesize, post_max_size.\n4. Error Handling & Logging: error_reporting, display_errors, log_errors, error_log.\n5. Paths & Directories: include_path, open_basedir, extension_dir.\n6. Data Handling: variables_order, max_input_vars.",
+            code: ""
+          }
+        ]
+      }
+    };
+
+    // =========================================================================
+    // STATE MANAGEMENT FOR AUDIOBOOK / PODCAST ENGINE
+    // =========================================================================
+    let currentModuleId = 1;
+    let currentTypeFilter = 'all';
+    let searchQuery = '';
+    let examMode = false;
+
+    // Audio playback state
+    let filteredQuestions = [];
+    let activeQuestionIndex = 0;
+    let speechChunks = []; // Array of { text, label, qIndex, section }
+    let activeChunkIndex = 0;
+    let isPlaying = false;
+    let playbackRate = 1.0;
+    const speeds = [0.85, 1.0, 1.25, 1.5];
+    let speedIdx = 1;
+    let selectedVoice = null;
+    let synth = window.speechSynthesis;
+    let currentUtterance = null;
+    let userPausedManually = false;
+
+    // =========================================================================
+    // INITIALIZATION
+    // =========================================================================
+    window.onload = function () {
+      initTheme();
+      loadVoices();
+      if (speechSynthesis.onvoiceschanged !== undefined) {
+        speechSynthesis.onvoiceschanged = loadVoices;
+      }
+      renderModuleTabs();
+      applyFiltersAndRender();
+      setupKeyboardShortcuts();
+    };
+
+    function initTheme() {
+      const saved = localStorage.getItem('lamp_podcast_theme');
+      if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+      }
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('lamp_podcast_theme', isDark ? 'dark' : 'light');
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      box.textContent = msg;
+      box.classList.remove('opacity-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        box.classList.add('opacity-0');
+      }, 2200);
+    }
+
+    function loadVoices() {
+      const voices = synth.getVoices();
+      const select = document.getElementById('voiceSelect');
+      if (!voices.length) return;
+
+      const englishVoices = voices.filter(v => v.lang.toLowerCase().startsWith('en'));
+      const listToUse = englishVoices.length ? englishVoices : voices;
+
+      select.innerHTML = '';
+      listToUse.forEach((voice, i) => {
+        const opt = document.createElement('option');
+        opt.value = voice.name;
+        opt.textContent = `${voice.name.replace(/Microsoft |Google |Apple /g, '')} (${voice.lang})`;
+        if (voice.default || voice.name.includes('Natural') || voice.name.includes('Google')) {
+          if (!selectedVoice) selectedVoice = voice;
+        }
+        select.appendChild(opt);
+      });
+
+      if (selectedVoice) {
+        select.value = selectedVoice.name;
+      }
+    }
+
+    function changeVoice() {
+      const name = document.getElementById('voiceSelect').value;
+      const voices = synth.getVoices();
+      selectedVoice = voices.find(v => v.name === name) || null;
+      if (isPlaying) {
+        speakCurrentChunk();
+      }
+    }
+
+    // =========================================================================
+    // UI RENDERING: MODULE TABS, FILTERS & QUESTION CARDS
+    // =========================================================================
+    function renderModuleTabs() {
+      const container = document.getElementById('moduleTabs');
+      container.innerHTML = '';
+
+      [1, 2, 3, 4].forEach(modId => {
+        const mod = MODULES_DATA[modId];
+        const isActive = modId === currentModuleId;
+        const btn = document.createElement('button');
+        btn.onclick = () => selectModule(modId);
+        btn.className = isActive
+          ? 'text-left p-2.5 rounded-xl bg-amber-500 text-slate-950 font-bold shadow-md shadow-amber-500/20 transition'
+          : 'text-left p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition';
+
+        btn.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold uppercase tracking-wider">${mod.shortTitle}</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded-md ${isActive ? 'bg-slate-950/15 text-slate-950' : 'bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-400'}">40 Qs</span>
+          </div>
+          <div class="text-xs font-semibold truncate mt-0.5">${mod.title.replace(/^Module \d:\s*/, '')}</div>
+        `;
+        container.appendChild(btn);
+      });
+    }
+
+    function selectModule(modId) {
+      stopAudio();
+      currentModuleId = modId;
+      activeQuestionIndex = 0;
+      activeChunkIndex = 0;
+      renderModuleTabs();
+      applyFiltersAndRender();
+    }
+
+    function setTypeFilter(type) {
+      stopAudio();
+      currentTypeFilter = type;
+      activeQuestionIndex = 0;
+      activeChunkIndex = 0;
+
+      document.querySelectorAll('.filter-pill').forEach(btn => {
+        if (btn.dataset.type === type) {
+          btn.className = 'filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-500 text-white shadow-sm transition';
+        } else {
+          btn.className = 'filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition';
+        }
+      });
+
+      applyFiltersAndRender();
+    }
+
+    function handleSearch() {
+      searchQuery = document.getElementById('searchInput').value.trim().toLowerCase();
+      applyFiltersAndRender();
+    }
+
+    function toggleExamMode() {
+      examMode = !examMode;
+      const dot = document.getElementById('examModeDot');
+      const btn = document.getElementById('examModeBtn');
+      if (examMode) {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-ping';
+        btn.classList.add('border-amber-500', 'text-amber-600', 'dark:text-amber-400');
+        showToast('Self-Test Mode ON: Answers hidden until spoken or tapped!');
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-slate-400';
+        btn.classList.remove('border-amber-500', 'text-amber-600', 'dark:text-amber-400');
+        showToast('Self-Test Mode OFF: All answers visible');
+      }
+      renderCards();
+    }
+
+    function applyFiltersAndRender() {
+      const mod = MODULES_DATA[currentModuleId];
+      document.getElementById('episodeTitle').textContent = mod.title;
+      document.getElementById('episodeDesc').textContent = mod.description;
+
+      filteredQuestions = mod.questions.filter(q => {
+        const matchesType = currentTypeFilter === 'all' || q.type === currentTypeFilter;
+        const matchesSearch =
+          !searchQuery ||
+          q.question.toLowerCase().includes(searchQuery) ||
+          q.analogy.toLowerCase().includes(searchQuery) ||
+          q.examAnswer.toLowerCase().includes(searchQuery) ||
+          q.num.toLowerCase().includes(searchQuery);
+        return matchesType && matchesSearch;
+      });
+
+      if (activeQuestionIndex >= filteredQuestions.length) {
+        activeQuestionIndex = 0;
+      }
+
+      updateEpisodeBadge();
+      renderCards();
+      buildSpeechChunksForQuestion(activeQuestionIndex);
+    }
+
+    function updateEpisodeBadge() {
+      const total = filteredQuestions.length;
+      const current = total > 0 ? activeQuestionIndex + 1 : 0;
+      document.getElementById('episodeProgressBadge').textContent = `Q${current} of ${total}`;
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function renderCards() {
+      const container = document.getElementById('cardsContainer');
+      container.innerHTML = '';
+
+      if (filteredQuestions.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-12 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">
+            <p class="text-sm font-semibold text-slate-600 dark:text-slate-300">No questions matched your search filter.</p>
+            <button onclick="document.getElementById('searchInput').value=''; handleSearch();" class="mt-3 px-4 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-bold">Clear Search</button>
+          </div>
+        `;
+        return;
+      }
+
+      filteredQuestions.forEach((item, idx) => {
+        const isCurrentCard = idx === activeQuestionIndex;
+        const badgeColor =
+          item.type === '1mark'
+            ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300'
+            : item.type === '3mark'
+            ? 'bg-sky-100 text-sky-800 dark:bg-sky-500/20 dark:text-sky-300'
+            : 'bg-purple-100 text-purple-800 dark:bg-purple-500/20 dark:text-purple-300';
+
+        const card = document.createElement('article');
+        card.id = `q-card-${idx}`;
+        card.className = `rounded-2xl p-4 sm:p-5 border transition-all duration-200 ${
+          isCurrentCard
+            ? 'bg-white dark:bg-slate-900 border-amber-500 ring-2 ring-amber-500/30 shadow-lg'
+            : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 shadow-sm'
+        }`;
+
+        const hideAnswerClass = examMode && !isCurrentCard ? 'blur-sm select-none cursor-pointer' : '';
+
+        card.innerHTML = `
+          <!-- Card Header: Question Number, Marks Badge & Play Question Button -->
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-slate-900 text-white dark:bg-slate-800 dark:text-amber-400">
+                ${escapeHtml(item.num)}
+              </span>
+              <span class="px-2.5 py-1 rounded-lg text-xs font-semibold ${badgeColor}">
+                ${escapeHtml(item.marks)}
+              </span>
+            </div>
+
+            <button onclick="playSpecificQuestion(${idx})" class="px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition shrink-0 ${
+              isCurrentCard && isPlaying
+                ? 'bg-amber-500 text-slate-950 shadow-md'
+                : 'bg-slate-100 dark:bg-slate-800 hover:bg-amber-500 hover:text-slate-950 text-slate-700 dark:text-slate-200'
+            }">
+              <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+              <span>${isCurrentCard && isPlaying ? 'Speaking...' : 'Listen Q&A'}</span>
+            </button>
+          </div>
+
+          <!-- STEP 1: THE EXAM QUESTION -->
+          <div id="chunk-box-${idx}-0" onclick="playSpecificChunk(${idx}, 0)" class="cursor-pointer rounded-xl p-3 mb-3 transition ${
+            isCurrentCard && activeChunkIndex === 0
+              ? 'bg-amber-50 dark:bg-amber-500/10 border-l-4 border-amber-500'
+              : 'bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800'
+          }">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 mb-1">
+              1. Exam Question
+            </div>
+            <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-snug">
+              ${escapeHtml(item.question)}
+            </h3>
+          </div>
+
+          <!-- Answer Container (Blurrable in Self-Test Mode) -->
+          <div onclick="this.classList.remove('blur-sm', 'select-none')" class="space-y-3 transition ${hideAnswerClass}">
+            
+            <!-- STEP 2: 7TH-GRADE SIMPLE ANALOGY -->
+            <div id="chunk-box-${idx}-1" onclick="playSpecificChunk(${idx}, 1)" class="cursor-pointer rounded-xl p-3 transition ${
+              isCurrentCard && activeChunkIndex === 1
+                ? 'bg-indigo-50 dark:bg-indigo-500/15 border-l-4 border-indigo-500'
+                : 'bg-indigo-50/60 dark:bg-indigo-950/30 hover:bg-indigo-50 dark:hover:bg-indigo-950/50'
+            }">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">
+                2. Easy 7th-Grade Explanation (Think of it like...)
+              </div>
+              <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
+                ${escapeHtml(item.analogy)}
+              </p>
+            </div>
+
+            <!-- STEP 3: EXAM-READY ANSWER -->
+            <div id="chunk-box-${idx}-2" onclick="playSpecificChunk(${idx}, 2)" class="cursor-pointer rounded-xl p-3 transition ${
+              isCurrentCard && activeChunkIndex >= 2
+                ? 'bg-emerald-50 dark:bg-emerald-500/15 border-l-4 border-emerald-500'
+                : 'bg-emerald-50/50 dark:bg-emerald-950/20 hover:bg-emerald-50 dark:hover:bg-emerald-950/40'
+            }">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 mb-1">
+                3. What to Write in Your Exam (Answer)
+              </div>
+              <div class="text-xs sm:text-sm text-slate-800 dark:text-slate-100 whitespace-pre-line leading-relaxed font-medium">
+                ${escapeHtml(item.examAnswer)}
+              </div>
+              ${
+                item.code
+                  ? `<pre class="mt-2.5 p-3 rounded-xl bg-slate-900 text-amber-300 font-mono text-xs overflow-x-auto border border-slate-800"><code>${escapeHtml(item.code)}</code></pre>`
+                  : ''
+              }
+            </div>
+          </div>
+        `;
+
+        container.appendChild(card);
+      });
+    }
+
+    // =========================================================================
+    // AUDIO ENGINE: SENTENCE-BY-SENTENCE CHUNKING FOR SMOOTH -5s / +5s SKIPPING
+    // =========================================================================
+    function cleanTextForSpeech(raw) {
+      return raw
+        .replace(/<\?php/g, 'PHP open tag ')
+        .replace(/\?>/g, ' PHP close tag ')
+        .replace(/<\?=/g, 'PHP short echo tag ')
+        .replace(/<br\s*\/?>/gi, ' break tag ')
+        .replace(/->/g, ' arrow ')
+        .replace(/=>/g, ' maps to ')
+        .replace(/!=/g, ' not equal to ')
+        .replace(/===/g, ' strictly equals ')
+        .replace(/==/g, ' equals ')
+        .replace(/>=/g, ' greater than or equal to ')
+        .replace(/<=/g, ' less than or equal to ')
+        .replace(/\$_/g, 'dollar underscore ')
+        .replace(/\$/g, 'dollar ')
+        .replace(/;/g, '. ')
+        .replace(/[•→]/g, '. ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function splitIntoShortSentences(text) {
+      // Split long blocks into ~5-second spoken chunks so -5s and +5s feel crisp and responsive
+      const cleaned = cleanTextForSpeech(text);
+      const rawParts = cleaned.match(/[^.!?]+[.!?]*/g) || [cleaned];
+      const chunks = [];
+
+      rawParts.forEach(part => {
+        const trimmed = part.trim();
+        if (!trimmed) return;
+        if (trimmed.length > 130 && trimmed.includes(',')) {
+          trimmed.split(',').forEach(sub => {
+            if (sub.trim()) chunks.push(sub.trim());
+          });
+        } else {
+          chunks.push(trimmed);
+        }
+      });
+
+      return chunks;
+    }
+
+    function buildSpeechChunksForQuestion(qIdx) {
+      speechChunks = [];
+      if (!filteredQuestions[qIdx]) return;
+
+      const item = filteredQuestions[qIdx];
+
+      // Chunk Group 0: Exam Question
+      const qSentences = splitIntoShortSentences(`${item.num}. ${item.question}`);
+      qSentences.forEach(s => {
+        speechChunks.push({ text: s, section: 0, label: 'Exam Question' });
+      });
+
+      // Chunk Group 1: 7th-Grade Simple Analogy
+      const analogySentences = splitIntoShortSentences(`Here is how to understand it simply. ${item.analogy}`);
+      analogySentences.forEach(s => {
+        speechChunks.push({ text: s, section: 1, label: '7th-Grade Analogy' });
+      });
+
+      // Chunk Group 2: Exam Answer
+      const ansSentences = splitIntoShortSentences(`Now, here is your exam answer. ${item.examAnswer}`);
+      ansSentences.forEach(s => {
+        speechChunks.push({ text: s, section: 2, label: 'Exam Answer' });
+      });
+
+      updatePlayerUI();
+    }
+
+    function playFromBeginning() {
+      activeQuestionIndex = 0;
+      activeChunkIndex = 0;
+      buildSpeechChunksForQuestion(0);
+      startSpeaking();
+    }
+
+    function playSpecificQuestion(qIdx) {
+      activeQuestionIndex = qIdx;
+      activeChunkIndex = 0;
+      buildSpeechChunksForQuestion(qIdx);
+      startSpeaking();
+    }
+
+    function playSpecificChunk(qIdx, sectionIdx) {
+      activeQuestionIndex = qIdx;
+      buildSpeechChunksForQuestion(qIdx);
+      const foundIdx = speechChunks.findIndex(c => c.section === sectionIdx);
+      activeChunkIndex = foundIdx >= 0 ? foundIdx : 0;
+      startSpeaking();
+    }
+
+    function togglePlayPause() {
+      if (isPlaying) {
+        pauseAudio();
+      } else {
+        if (!speechChunks.length) {
+          buildSpeechChunksForQuestion(activeQuestionIndex);
+        }
+        startSpeaking();
+      }
+    }
+
+    function startSpeaking() {
+      if (!filteredQuestions.length) return;
+      userPausedManually = false;
+      isPlaying = true;
+      updatePlayButtonVisuals();
+      speakCurrentChunk();
+    }
+
+    function pauseAudio() {
+      userPausedManually = true;
+      isPlaying = false;
+      synth.cancel();
+      updatePlayButtonVisuals();
+    }
+
+    function stopAudio() {
+      userPausedManually = true;
+      isPlaying = false;
+      synth.cancel();
+      updatePlayButtonVisuals();
+    }
+
+    function speakCurrentChunk() {
+      synth.cancel();
+
+      if (activeChunkIndex >= speechChunks.length) {
+        // Move automatically to the next question in the podcast episode!
+        if (activeQuestionIndex + 1 < filteredQuestions.length) {
+          activeQuestionIndex++;
+          activeChunkIndex = 0;
+          buildSpeechChunksForQuestion(activeQuestionIndex);
+          scrollToActiveCard();
+          speakCurrentChunk();
+        } else {
+          // Reached end of module
+          isPlaying = false;
+          activeChunkIndex = 0;
+          updatePlayButtonVisuals();
+          showToast('Awesome job! You finished this episode!');
+        }
+        return;
+      }
+
+      const chunk = speechChunks[activeChunkIndex];
+      updatePlayerUI();
+      renderCards();
+      scrollToActiveCard();
+
+      const utterance = new SpeechSynthesisUtterance(chunk.text);
+      utterance.rate = playbackRate;
+      if (selectedVoice) {
+        utterance.voice = selectedVoice;
+      }
+
+      utterance.onend = () => {
+        if (!userPausedManually && isPlaying) {
+          activeChunkIndex++;
+          speakCurrentChunk();
+        }
+      };
+
+      utterance.onerror = (e) => {
+        if (e.error !== 'interrupted' && e.error !== 'canceled') {
+          isPlaying = false;
+          updatePlayButtonVisuals();
+        }
+      };
+
+      currentUtterance = utterance;
+      synth.speak(utterance);
+    }
+
+    // =========================================================================
+    // -5s REWIND AND +5s FORWARD CONTROLS
+    // =========================================================================
+    function skipSeconds(deltaSeconds) {
+      if (!filteredQuestions.length) return;
+      if (!speechChunks.length) {
+        buildSpeechChunksForQuestion(activeQuestionIndex);
+      }
+
+      if (deltaSeconds < 0) {
+        // Rewind ~5 seconds (1 spoken sentence chunk back, or previous question if at start)
+        if (activeChunkIndex > 0) {
+          activeChunkIndex--;
+          showToast('⏪ Rewound 5 seconds');
+        } else if (activeQuestionIndex > 0) {
+          activeQuestionIndex--;
+          buildSpeechChunksForQuestion(activeQuestionIndex);
+          activeChunkIndex = Math.max(0, speechChunks.length - 1);
+          showToast('⏪ Previous Question');
+        } else {
+          activeChunkIndex = 0;
+          showToast('⏪ Start of Episode');
+        }
+      } else {
+        // Forward ~5 seconds (1 spoken sentence chunk ahead, or next question if at end)
+        if (activeChunkIndex + 1 < speechChunks.length) {
+          activeChunkIndex++;
+          showToast('⏩ Skipped forward 5 seconds');
+        } else if (activeQuestionIndex + 1 < filteredQuestions.length) {
+          activeQuestionIndex++;
+          buildSpeechChunksForQuestion(activeQuestionIndex);
+          activeChunkIndex = 0;
+          showToast('⏩ Next Question');
+        } else {
+          showToast('End of Episode');
+          return;
+        }
+      }
+
+      updatePlayerUI();
+      renderCards();
+      scrollToActiveCard();
+
+      if (isPlaying) {
+        speakCurrentChunk();
+      }
+    }
+
+    function prevQuestion() {
+      if (activeQuestionIndex > 0) {
+        activeQuestionIndex--;
+      } else {
+        activeQuestionIndex = 0;
+      }
+      activeChunkIndex = 0;
+      buildSpeechChunksForQuestion(activeQuestionIndex);
+      renderCards();
+      scrollToActiveCard();
+      if (isPlaying) speakCurrentChunk();
+    }
+
+    function nextQuestion() {
+      if (activeQuestionIndex + 1 < filteredQuestions.length) {
+        activeQuestionIndex++;
+        activeChunkIndex = 0;
+        buildSpeechChunksForQuestion(activeQuestionIndex);
+        renderCards();
+        scrollToActiveCard();
+        if (isPlaying) speakCurrentChunk();
+      } else {
+        showToast('You are on the last question of this module!');
+      }
+    }
+
+    function cycleSpeed() {
+      speedIdx = (speedIdx + 1) % speeds.length;
+      playbackRate = speeds[speedIdx];
+      document.getElementById('speedBtn').textContent = `${playbackRate.toFixed(playbackRate % 1 === 0 ? 1 : 2)}x`;
+      showToast(`Speed: ${playbackRate}x`);
+      if (isPlaying) {
+        speakCurrentChunk();
+      }
+    }
+
+    function seekByBar(event) {
+      if (!speechChunks.length) return;
+      const rect = event.currentTarget.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+      activeChunkIndex = Math.min(speechChunks.length - 1, Math.floor(ratio * speechChunks.length));
+      updatePlayerUI();
+      renderCards();
+      if (isPlaying) speakCurrentChunk();
+    }
+
+    function updatePlayButtonVisuals() {
+      const playIcon = document.getElementById('playIcon');
+      const pauseIcon = document.getElementById('pauseIcon');
+      const waveform = document.getElementById('waveform');
+
+      if (isPlaying) {
+        playIcon.classList.add('hidden');
+        pauseIcon.classList.remove('hidden');
+        waveform.classList.remove('paused-wave');
+      } else {
+        playIcon.classList.remove('hidden');
+        pauseIcon.classList.add('hidden');
+        waveform.classList.add('paused-wave');
+      }
+    }
+
+    function updatePlayerUI() {
+      updateEpisodeBadge();
+      const item = filteredQuestions[activeQuestionIndex];
+      const chunk = speechChunks[activeChunkIndex];
+
+      if (!item) return;
+
+      document.getElementById('nowPlayingQTitle').textContent = `${item.num}: ${item.question}`;
+      if (chunk) {
+        document.getElementById('nowPlayingTag').textContent = chunk.label;
+        document.getElementById('liveSubtitle').textContent = `"${chunk.text}"`;
+      }
+
+      const pct = speechChunks.length > 0 ? ((activeChunkIndex + 1) / speechChunks.length) * 100 : 0;
+      document.getElementById('chunkProgressBar').style.width = `${pct}%`;
+    }
+
+    function scrollToActiveCard() {
+      const el = document.getElementById(`q-card-${activeQuestionIndex}`);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    function setupKeyboardShortcuts() {
+      document.addEventListener('keydown', (e) => {
+        if (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'SELECT') return;
+        if (e.code === 'Space') {
+          e.preventDefault();
+          togglePlayPause();
+        } else if (e.code === 'ArrowLeft') {
+          e.preventDefault();
+          skipSeconds(-5);
+        } else if (e.code === 'ArrowRight') {
+          e.preventDefault();
+          skipSeconds(5);
+        }
+      });
+    }
+  </script>
+</body>
+</html>
